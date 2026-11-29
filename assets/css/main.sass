@@ -60,13 +60,24 @@ footer
       max-width: 100%
       height: auto
 
-    .sidebar-portrait
+    .sidebar-portrait-frame
       grid-area: portrait
-      display: block
-      width: 76px
-      height: auto
+      position: relative
+      width: 88px
+      aspect-ratio: 1
+      overflow: hidden
       border-radius: 3px
       outline: 1px solid rgba(244, 231, 203, .4)
+
+    // Frame the face and shoulders within the original seated portrait.
+    .sidebar-portrait
+      position: absolute
+      top: -37%
+      left: -36%
+      display: block
+      width: 180%
+      max-width: none
+      height: auto
 
     .name
       grid-area: name
