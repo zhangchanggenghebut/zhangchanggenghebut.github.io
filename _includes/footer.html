@@ -1,16 +1,23 @@
     </main>
-    <footer class="page-footer teal">
+    {% assign footer_language = 'en' %}
+    {% if page.lang == 'zh-CN' %}{% assign footer_language = 'zh' %}{% endif %}
+    <footer class="page-footer teal darken-3">
       <div class="container">
         <div class="row">
           <div class="col s12">
-            <img src="{{site.baseurl}}/assets/res/logo.png" alt="logo"/>
-            <p class="grey-text text-lighten-4">{{site.description}}</p>
+            {% include mags-wordmark.html class="footer-wordmark" %}
+            <p>{{ site.data.home.labels[footer_language].center_name | escape }}</p>
           </div>
         </div>
       </div>
       <div class="footer-copyright">
         <div class="container">
-          &#xA9; {{"now" | date: "%Y"}} {{site.title}}. All rights reserved. Powered by <a href="https://github.com/ShawnTeoh/matjek">MatJek</a>.
+          © {{ "now" | date: "%Y" }}
+          {% if footer_language == 'zh' -%}
+            河北工业大学。保留所有权利。本站使用 <a href="https://github.com/ShawnTeoh/matjek">MatJek</a> 主题。
+          {%- else -%}
+            Hebei University of Technology. All rights reserved. Powered by <a href="https://github.com/ShawnTeoh/matjek">MatJek</a>.
+          {%- endif %}
         </div>
       </div>
     </footer>
