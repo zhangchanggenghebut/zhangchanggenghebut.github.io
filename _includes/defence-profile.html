@@ -1,0 +1,7 @@
+{%- assign language = page.lang | split: '-' | first -%}
+{%- assign name = site.data.group_students.people[include.person].name[language] -%}
+{%- capture description -%}{{ name }} · {{ site.data.group_students.labels[language].alumni_profile }}{%- endcapture -%}
+{%- capture profile_link -%}
+<a id="thesis-{{ include.person }}" href="{{ site.data.page_editions.group[language] | relative_url }}#masters-alumni-{{ include.person }}" aria-label="{{ description | escape }}" title="{{ description | escape }}">{{ include.text | default: name | escape }}</a>
+{%- endcapture -%}
+{{- profile_link -}}

@@ -16,7 +16,7 @@ On 24 May 2023, Min Zhang and Haoran Li successfully defended their master’s t
 
 ## Min Zhang measures loss in a nanocrystalline core under pulsed excitation
 
-For his thesis, *Measurement and Simulation of the Magnetic Properties of Nanocrystalline Soft Magnetic Materials under Pulsed Excitation*, Min used two windings to measure hysteresis loops under different pulse waveforms. He calculated core loss from the area enclosed by each loop. At four equivalent pulse frequencies ranging from **476.34 to 650.22 kHz**, loss per unit volume increased with equivalent frequency. A power-law fit to those four measurements gave an exponent of **5.15**.
+For his thesis, *Measurement and Simulation of the Magnetic Properties of Nanocrystalline Soft Magnetic Materials under Pulsed Excitation*, {% include defence-profile.html person="min-zhang" text="Min" %} used two windings to measure hysteresis loops under different pulse waveforms. He calculated core loss from the area enclosed by each loop. At four equivalent pulse frequencies ranging from **476.34 to 650.22 kHz**, loss per unit volume increased with equivalent frequency. A power-law fit to those four measurements gave an exponent of **5.15**.
 
 {% include news-photos.html group="masters_2023_zhang_loss" %}
 
@@ -26,7 +26,7 @@ In a separate experiment, Min varied how often the pulses repeated. He increased
 
 ## Haoran Li tests ultra-thin electrical steel at five temperatures
 
-For his thesis, *Measurement and Simulation of Hysteresis in Ultra-Thin Electrical Steel at Different Temperatures*, Haoran placed an Epstein frame in a temperature chamber and measured magnetisation curves and core loss on the same specimen at 25, 50, 75, 100 and 120 °C. At 50 Hz, the five magnetisation curves nearly coincided below **1.2 T**. They diverged as the steel approached saturation. At the same field strength, the hotter steel reached a lower flux density. The 50 Hz loss curves also showed that above 0.6 T, the warmer specimen dissipated less power at a given flux density.
+For his thesis, *Measurement and Simulation of Hysteresis in Ultra-Thin Electrical Steel at Different Temperatures*, {% include defence-profile.html person="haoran-li" text="Haoran" %} placed an Epstein frame in a temperature chamber and measured magnetisation curves and core loss on the same specimen at 25, 50, 75, 100 and 120 °C. At 50 Hz, the five magnetisation curves nearly coincided below **1.2 T**. They diverged as the steel approached saturation. At the same field strength, the hotter steel reached a lower flux density. The 50 Hz loss curves also showed that above 0.6 T, the warmer specimen dissipated less power at a given flux density.
 
 {% include news-photos.html group="masters_2023_li_temperature" %}
 

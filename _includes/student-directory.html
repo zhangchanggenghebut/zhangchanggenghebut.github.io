@@ -98,6 +98,9 @@
   .student-identity .student-name { overflow-wrap: anywhere; }
   .student .research-kind { display: block; margin-bottom: 3px; color: #5e6374; font-size: .82em; }
   .student .dissertation a { color: inherit; text-decoration: underline; text-decoration-color: #c1c8e0; text-underline-offset: 2px; }
+  .student [data-section="thesis"] a { color: #175e75; text-decoration-color: currentColor; }
+  .student [data-section="thesis"] a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .student:target { border-left-color: #175e75; scroll-margin-top: 1rem; }
   .student .dissertation + .dissertation { margin-top: 12px; }
   .student .publication-list { list-style: disc outside; margin: 4px 0 0; padding-inline-start: 1.2em; }
   .student .publication-list li { list-style-type: disc; }
@@ -131,13 +134,14 @@
             {% for cohort in level.cohorts %}
                 {% for member in cohort.members %}
                     {% assign person = directory.people[member.person] %}
+                    {% assign defence = site.data.page_editions[member.defence] %}
                     {% assign status = 'status-active' %}
                     {% if level.id == 'masters-alumni' %}
                         {% assign status = 'status-completed' %}
                     {% elsif level.id == 'doctoral' and member.end and member.end <= this_year %}
                         {% assign status = 'status-completed' %}
                     {% endif %}
-                    <div class="student {{ status }}" data-person="{{ member.person }}" data-entry="{{ cohort.year }}">
+                    <div class="student {{ status }}" data-person="{{ member.person }}" data-entry="{{ cohort.year }}"{% if defence %} id="{{ level.id }}-{{ member.person }}" data-edition-anchor{% endif %}>
                         <div class="student-header">
                             <span class="student-identity">
                                 {% include student-portrait.html person=person key=member.person paths=static_paths %}
@@ -155,8 +159,12 @@
                         </div>
                         {% if person.topic %}
                         <div class="dissertation" data-section="{{ person.kind }}">
-                            <span class="research-kind">{{ labels[person.kind] }}</span>
+                            <span class="research-kind">{{ labels[person.kind] }}{% if defence %} · {{ labels.defence_report }}{% endif %}</span>
+                            {% if defence %}
+                            <a href="{{ defence[lang] | relative_url }}#thesis-{{ member.person }}" aria-label="{{ person.topic[lang] | escape }} · {{ labels.defence_report | escape }}">{{ person.topic[lang] | escape }}</a>
+                            {% else %}
                             <span>{{ person.topic[lang] | escape }}</span>
+                            {% endif %}
                         </div>
                         {% endif %}
                         {% if person.publications %}

@@ -9,6 +9,8 @@ labels:
     masters-alumni: 毕业硕士团队
     cohort: 级
     thesis: 学位论文
+    defence_report: 答辩报道
+    alumni_profile: 毕业生档案
     topic: 研究方向
     publication: 已发表论文
     collaboration: 参与研究
@@ -22,6 +24,8 @@ labels:
     masters-alumni: Master’s Alumni
     cohort: entry
     thesis: Thesis
+    defence_report: Defence report
+    alumni_profile: Alumni profile
     topic: Research focus
     publication: Publications
     collaboration: Collaborative research
@@ -99,42 +103,56 @@ levels:
     members:
     - person: xiaoxiao-liu
       end: 2026
+      defence: masters_graduates_2026
     - person: ziran-guo
       end: 2026
+      defence: masters_graduates_2026
     - person: kai-wang
       end: 2026
+      defence: masters_graduates_2026
     - person: guotao-sun
       end: 2026
+      defence: masters_graduates_2026
   - year: 2022
     members:
     - person: guochen-niu
       end: 2025
+      defence: masters_defences_2025
     - person: haitao-zhang
       end: 2025
+      defence: masters_defences_2025
   - year: 2021
     members:
     - person: yan-zhang
       end: 2024
+      defence: masters_defences_2024
     - person: xizheng-li
       end: 2024
+      defence: masters_defences_2024
     - person: baichuan-yu
       end: 2024
+      defence: masters_defences_2024
   - year: 2020
     members:
     - person: shuyue-guan
-      end: 2023
+      end: 2024
+      defence: masters_defences_2024
     - person: haoran-li
       end: 2023
+      defence: masters_defences_2023
     - person: yaohu-ge
       end: 2023
     - person: min-zhang
       end: 2023
+      defence: masters_defences_2023
   - year: 2019
     members:
     - person: lan-yang
       end: 2022
+      defence: masters_defences_2022
     - person: yakun-tian
       end: 2022
+      defence: masters_defences_2022
   - year: 2018
     members:
     - person: jianjun-wang
