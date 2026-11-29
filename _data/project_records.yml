@@ -10,17 +10,175 @@
 
 - id: patents
   heading: {zh: 专利, en: Patents}
+  labels:
+    zh:
+      invention: 发明专利
+      utility: 实用新型专利
+      inventors: 发明人
+      holders: 专利权人
+      patent_number: 专利号
+      number: 授权公告号
+      filed: 申请日
+      date: 授权公告日
+    en:
+      invention: Invention patent
+      utility: Utility model
+      inventors: Invented by
+      holders: Granted to
+      patent_number: Patent no.
+      number: Grant publication no.
+      filed: Filed
+      date: Granted
   items:
-    - zh: 发明专利《基于空间正交三轴应力加载条件下的单片磁特性测量装置》。张长庚、陈涛、李永建、杨庆新，天津。
-      en: 'Invention patent. Apparatus for measuring the magnetic properties of a single sheet under orthogonal triaxial stress. Changgeng Zhang, Tao Chen, Yongjian Li and Qingxin Yang, Tianjin.'
+    - zh: 一种用于测量纳米晶合金的高频磁特性的装置
+      en: Apparatus for measuring the high-frequency magnetic properties of nanocrystalline alloys
+      kind: invention
+      inventors:
+        zh: 张长庚、王锴、张海涛
+        en: Changgeng Zhang, Kai Wang, Haitao Zhang
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL202510096902.8
+      number: CN119758203B
+      filed: '2025-01-22'
+      date: '2026-02-03'
+    - zh: 一种变压器故障定位设备
+      en: Device for locating faults in transformers
+      kind: utility
+      inventors:
+        zh: 张长庚、艾一凡、王锴
+        en: Changgeng Zhang, Yifan Ai, Kai Wang
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL202421258777.3
+      number: CN222812905U
+      filed: '2024-06-04'
+      date: '2025-04-29'
+    - zh: 一种温度和压力共同作用下的接触电阻测量装置
+      en: Apparatus for measuring contact resistance under combined temperature and pressure loading
+      kind: invention
+      inventors:
+        zh: 张长庚、余百川、李永建、杨庆新
+        en: Changgeng Zhang, Baichuan Yu, Yongjian Li, Qingxin Yang
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL202210781840.0
+      number: CN115128349B
+      filed: '2022-07-04'
+      date: '2024-11-26'
+    - zh: 复杂工况下阳极饱和电抗器铁心磁特性测量装置及系统
+      en: Apparatus and system for measuring the magnetic properties of anode saturable reactor cores under complex operating conditions
+      kind: invention
+      inventors:
+        zh: 张长庚、王家俊、李永建、陈怡帆
+        en: Changgeng Zhang, Jiajun Wang, Yongjian Li, Yifan Chen
+      holders:
+        zh: 河北工业大学、国网浙江省电力有限公司
+        en: Hebei University of Technology and State Grid Zhejiang Electric Power Co., Ltd.
+      patent_number: ZL201910647729.0
+      number: CN110308410B
+      filed: '2019-07-18'
+      date: '2024-07-23'
+    - zh: 一种在叠置方向施加应力的改进爱泼斯坦方圈
+      en: An improved Epstein frame for applying stress in the stacking direction
+      kind: invention
+      inventors:
+        zh: 张长庚、王家俊、李永建、李星汉
+        en: Changgeng Zhang, Jiajun Wang, Yongjian Li, Xinghan Li
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL201910862246.2
+      number: CN110441720B
+      filed: '2019-09-12'
+      date: '2024-05-24'
+    - zh: 基于空间正交三轴应力加载条件下的单片磁特性测量装置
+      en: Apparatus for measuring the magnetic properties of a single sheet under orthogonal triaxial stress
+      kind: invention
+      inventors:
+        zh: 张长庚、陈涛、李永建、杨庆新
+        en: Changgeng Zhang, Tao Chen, Yongjian Li, Qingxin Yang
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL202110174834.4
       number: CN112986874B
+      filed: '2021-02-07'
       date: '2022-11-01'
+    - zh: 基于BP神经网络三维磁特性测量的相角幅值PID自适应方法
+      en: Adaptive PID control of phase angle and amplitude for three-dimensional magnetic property measurements using a backpropagation neural network
+      kind: invention
+      inventors:
+        zh: 李永建、江慧、张长庚、岳帅超、杨明
+        en: Yongjian Li, Hui Jiang, Changgeng Zhang, Shuaichao Yue, Ming Yang
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL201810892549.4
+      number: CN109034390B
+      filed: '2018-08-07'
+      date: '2021-08-03'
+    - zh: 一种纳米晶旋转磁特性测试系统及测量方法
+      en: System and method for measuring the rotational magnetic properties of nanocrystalline materials
+      kind: invention
+      inventors:
+        zh: 李永建、王利祥、李昂轩、张长庚、陈瑞颖
+        en: Yongjian Li, Lixiang Wang, Angxuan Li, Changgeng Zhang, Ruiying Chen
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL201710760713.1
+      number: CN109425840B
+      filed: '2017-08-30'
+      date: '2021-05-25'
+    - zh: 一种考虑应力下的纳米晶高频磁特性检测装置及测量方法
+      en: Apparatus and method for measuring the high-frequency magnetic properties of nanocrystalline materials under stress
+      kind: invention
+      inventors:
+        zh: 李永建、李昂轩、张长庚、王利祥
+        en: Yongjian Li, Angxuan Li, Changgeng Zhang, Lixiang Wang
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL201710282639.7
+      number: CN108802638B
+      filed: '2017-04-26'
+      date: '2021-04-13'
+    - zh: 一种永磁体涡流损耗的测量系统及方法
+      en: System and method for measuring eddy-current losses in permanent magnets
+      kind: invention
+      inventors:
+        zh: 李永建、姜宝林、张长庚、于欣然、岳帅超
+        en: Yongjian Li, Baolin Jiang, Changgeng Zhang, Xinran Yu, Shuaichao Yue
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL201810324747.0
+      number: CN108761359B
+      filed: '2018-04-12'
+      date: '2020-10-27'
     - zh: 实用新型《复杂工况下阳极饱和电抗器铁芯磁特性测量装置及系统》。张长庚、王家俊、李永建、陈怡帆。
-      en: 'Utility model. Device and system for measuring the magnetic properties of anode saturable reactor cores under complex operating conditions. Changgeng Zhang, Jiajun Wang, Yongjian Li and Yifan Chen.'
+      en: Utility model. Device and system for measuring the magnetic properties of anode saturable reactor cores under complex operating conditions. Changgeng Zhang, Jiajun Wang, Yongjian Li and Yifan Chen.
       number: CN210720703U
       date: '2020-06-09'
+    - zh: 一种考虑温度加载的磁特性测量传感箱
+      en: Sensor enclosure for measuring magnetic properties under thermal loading
+      kind: invention
+      inventors:
+        zh: 李永建、张凯、张长庚、岳帅超、孙鹤
+        en: Yongjian Li, Kai Zhang, Changgeng Zhang, Shuaichao Yue, He Sun
+      holders:
+        zh: 河北工业大学
+        en: Hebei University of Technology
+      patent_number: ZL201810308752.2
+      number: CN108508381B
+      filed: '2018-04-09'
+      date: '2020-06-09'
     - zh: 实用新型《一种在叠置方向施加应力的改进爱泼斯坦方圈》。张长庚、王家俊、李永建、李星汉，天津。
-      en: 'Utility model. An improved Epstein frame for applying stress in the stacking direction. Changgeng Zhang, Jiajun Wang, Yongjian Li and Xinghan Li, Tianjin.'
+      en: Utility model. An improved Epstein frame for applying stress in the stacking direction. Changgeng Zhang, Jiajun Wang, Yongjian Li and Xinghan Li, Tianjin.
       number: CN210626642U
       date: '2020-05-26'
 

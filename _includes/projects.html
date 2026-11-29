@@ -22,11 +22,30 @@
     {% assign heading_id = section.id | append: '-title' %}
     <details class="project-section" id="{{ section.id }}">
       {% include project-summary.html lang=project_lang title=section_heading anchor=heading_id count=section.items.size %}
+      {% assign labels = section.labels[project_lang] %}
       <ul class="project-records-list browser-default">
         {% for item in section.items %}
           <li>
-            {{ item[project_lang] | escape }}
-            {% if item.number %}<span>{{ item.number | escape }} · <time datetime="{{ item.date }}">{{ item.date }}</time></span>{% endif %}
+            {% if section.id == 'patents' %}
+              {% if item.kind %}
+                <strong>{{ item[project_lang] | escape }}</strong> · {{ labels[item.kind] | escape }}
+                <div>{{ labels.inventors }} <span>{{ item.inventors[project_lang] | escape }}</span></div>
+                <div>{{ labels.holders }} <span>{{ item.holders[project_lang] | escape }}</span></div>
+              {% else %}
+                {{ item[project_lang] | escape }}
+              {% endif %}
+              <div>
+                {% if item.patent_number %}{{ labels.patent_number }} {{ item.patent_number | escape }} · {% endif %}
+                {{ labels.number }} {{ item.number | escape }}
+              </div>
+              <div>
+                {% if item.filed %}{{ labels.filed }} <time datetime="{{ item.filed }}">{{ item.filed }}</time> · {% endif %}
+                {{ labels.date }} <time datetime="{{ item.date }}">{{ item.date }}</time>
+              </div>
+            {% else %}
+              {{ item[project_lang] | escape }}
+              {% if item.number %}<span>{{ item.number | escape }} · <time datetime="{{ item.date }}">{{ item.date }}</time></span>{% endif %}
+            {% endif %}
           </li>
         {% endfor %}
       </ul>
