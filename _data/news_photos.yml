@@ -357,6 +357,33 @@ masters_2022_session:
   height: 650
   zh: 参加本场硕士答辩的师生在腾讯会议虚拟教室合影。
   en: Faculty and students gather for a group photograph in the virtual lecture hall.
+masters_2023_group:
+- file: 2023/masters-defences/after-the-defence.webp
+  width: 2048
+  height: 1536
+  zh: 2023 年 5 月 24 日，参加答辩的学生在河北工业大学电气工程学院硕士学位论文答辩结束后合影。
+  en: Students gather for a photograph after the master’s thesis defences at the School of Electrical Engineering, Hebei University of Technology, on 24 May 2023.
+masters_2023_zhang_loss:
+- file: 2023/masters-defences/min-zhang-pulse-loss-zh.webp
+  file_en: 2023/masters-defences/min-zhang-pulse-loss-en.webp
+  width: 1920
+  height: 1080
+  zh: 张民答辩报告第 15 页（原页码 14/30）。左图为四个等值频率下测得的磁滞回线。右图中的方点为实测损耗密度，实线为幂函数拟合曲线。
+  en: Translated from slide 15 of Min Zhang’s defence (original page 14/30). The left panel shows hysteresis loops at four equivalent pulse frequencies. On the right, squares mark the measured loss density and the line is the power-law fit.
+masters_2023_zhang_loops:
+- file: 2023/masters-defences/min-zhang-minor-loops-zh.webp
+  file_en: 2023/masters-defences/min-zhang-minor-loops-en.webp
+  width: 1920
+  height: 1080
+  zh: 张民答辩报告第 22 页（原页码 21/30）。左图为脉冲电压和电流，中、右两图分别比较 1% 和 5% 占空比下的局部磁滞回线。
+  en: Translated from slide 22 of Min Zhang’s defence (original page 21/30). The left panel shows the voltage and current waveforms. The centre and right panels show minor loops at duty cycles of 1% and 5%, respectively.
+masters_2023_li_temperature:
+- file: 2023/masters-defences/haoran-li-temperature-zh.webp
+  file_en: 2023/masters-defences/haoran-li-temperature-en.webp
+  width: 1920
+  height: 1080
+  zh: 栗浩然答辩报告第 20 页。左上图比较五个温度下的 50 Hz 磁化曲线，其余三图给出 50 Hz、500 Hz 和 1 kHz 下的比总损耗。
+  en: Translated from slide 20 of Haoran Li’s defence. The upper left panel compares 50 Hz magnetisation curves at five temperatures. The other three panels show specific core loss at 50 Hz, 500 Hz and 1 kHz.
 masters_2024_adviser:
 - file: 2024/masters-defences/adviser-and-four-students.jpg
   width: 1440
