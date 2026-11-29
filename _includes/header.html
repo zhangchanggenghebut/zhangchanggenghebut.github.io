@@ -1,12 +1,23 @@
 {%- assign nav_language = 'en' -%}
 {%- if page.lang == 'zh-CN' -%}{%- assign nav_language = 'zh' -%}{%- endif -%}
 {%- assign labels = site.data.home.labels[nav_language] -%}
+{%- assign document_title = page.title | default: labels.center_name | strip -%}
+{%- if paginator and paginator.page > 1 -%}
+  {%- capture document_title -%}{{ labels.news }} – Page {{ paginator.page }}{%- endcapture -%}
+{%- endif -%}
+{%- unless document_title contains labels.center_name -%}
+  {%- if nav_language == 'zh' -%}
+    {%- assign document_title = document_title | append: '｜' | append: labels.center_name -%}
+  {%- else -%}
+    {%- assign document_title = document_title | append: ' – ' | append: labels.center_name -%}
+  {%- endif -%}
+{%- endunless -%}
 <!DOCTYPE html>
 <html lang="{{ page.lang | default: 'en' | escape }}">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% if paginator and paginator.page > 1 %}{{ labels.news | escape }} – Page {{ paginator.page }} | {{ labels.center_attribution | escape }}{% else %}{{ page.title | default: labels.center_name | escape }}{% endif %}</title>
+    <title>{{ document_title | escape }}</title>
     {% if editions %}
     <link rel="alternate" hreflang="en" href="{{ editions.en | absolute_url | escape }}">
     <link rel="alternate" hreflang="zh-CN" href="{{ editions.zh | absolute_url | escape }}">
