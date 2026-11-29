@@ -1,9 +1,12 @@
+{%- assign nav_language = 'en' -%}
+{%- if page.lang == 'zh-CN' -%}{%- assign nav_language = 'zh' -%}{%- endif -%}
+{%- assign labels = site.data.home.labels[nav_language] -%}
 <!DOCTYPE html>
 <html lang="{{ page.lang | default: 'en' | escape }}">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% if paginator and paginator.page > 1 %}Research Group News – Page {{ paginator.page }} | Changgeng Zhang{% else %}{{ page.title | default: site.title | escape }}{% endif %}</title>
+    <title>{% if paginator and paginator.page > 1 %}{{ labels.news | escape }} – Page {{ paginator.page }} | {{ labels.center_attribution | escape }}{% else %}{{ page.title | default: labels.center_name | escape }}{% endif %}</title>
     {% if editions %}
     <link rel="alternate" hreflang="en" href="{{ editions.en | absolute_url | escape }}">
     <link rel="alternate" hreflang="zh-CN" href="{{ editions.zh | absolute_url | escape }}">
@@ -36,15 +39,13 @@
     <link rel="stylesheet" href="{{site.baseurl}}/assets/css/syntax.css">
     <link rel="alternate" type="application/rss+xml" title="RSS" href="{{site.baseurl}}/feed.xml">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="{{site.baseurl}}/sitemap.xml">
-    {% seo title=false %}
+    {% comment %}Jekyll SEO Tag uses a single site name for every language.{% endcomment %}
+    {% capture seo_tags %}{% seo title=false %}{% endcapture %}
+    {% capture default_site_name %}property="og:site_name" content="{{ site.title | escape }}"{% endcapture %}
+    {% capture localized_site_name %}property="og:site_name" content="{{ labels.center_name | escape }}"{% endcapture %}
+    {{ seo_tags | replace: default_site_name, localized_site_name }}
   </head>
   <body>
-    {% if page.lang == 'zh-CN' %}
-      {% assign nav_language = 'zh' %}
-    {% else %}
-      {% assign nav_language = 'en' %}
-    {% endif %}
-    {% assign labels = site.data.home.labels[nav_language] %}
     {% assign home_editions = site.data.page_editions.home %}
     {% assign switch_targets = editions | default: home_editions %}
     <header class="site-masthead">
