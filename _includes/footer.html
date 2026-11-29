@@ -2,13 +2,9 @@
     {% assign footer_language = 'en' %}
     {% if page.lang == 'zh-CN' %}{% assign footer_language = 'zh' %}{% endif %}
     <footer class="page-footer teal darken-3">
-      <div class="container">
-        <div class="row">
-          <div class="col s12">
-            {% include mags-wordmark.html class="footer-wordmark" %}
-            <p>{{ site.data.home.labels[footer_language].center_name | escape }}</p>
-          </div>
-        </div>
+      <div class="container footer-identity">
+        {% include mags-wordmark.html class="footer-wordmark" %}
+        <span class="footer-center-name">{{ site.data.home.labels[footer_language].center_name | escape }}</span>
       </div>
       <div class="footer-copyright">
         <div class="container">

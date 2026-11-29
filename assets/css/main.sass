@@ -216,11 +216,26 @@ footer
 footer.page-footer
   margin-top: 10px
 
+  .footer-identity
+    display: flex
+    align-items: center
+    gap: clamp(10px, 1.4vw, 16px)
+    padding-bottom: 20px
+    color: #f4e7cb
+
   .footer-wordmark
     display: block
-    width: 116px
-    max-width: 100%
+    flex: none
+    width: clamp(76px, 9vw, 96px)
     height: auto
+
+  .footer-center-name
+    min-width: 0
+    color: inherit
+    font-size: clamp(1.06rem, 1rem + .42vw, 1.32rem)
+    font-weight: 600
+    line-height: 1.22
+    text-wrap: balance
 
   .footer-copyright
     color: #fff
@@ -228,12 +243,6 @@ footer.page-footer
     a
       color: inherit
       text-decoration: underline
-
-  .row
-    margin-bottom: 0px
-
-  p
-    margin-top: 5px
 
 // Misc
 blockquote
