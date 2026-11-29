@@ -558,3 +558,31 @@ hangzhou_2018_conference:
   height: 1050
   zh: 李永建教授（左）与张长庚（右）在杭州会场合影。身后是第十八届 IEEE 国际电磁场计算会议的会标。
   en: Professor Yongjian Li (left) and Changgeng Zhang beneath the conference banner in Hangzhou.
+washington_2019_posters:
+- file: 2019/mmm-intermag-2019-washington/li-fn07-electrical-steel.webp
+  width: 1536
+  height: 2048
+  zh: "李永建（左）在 FN-07 号展板前向参会者讲解硅钢片的实测铁损。右侧曲线比较了交变和圆形旋转磁化的结果。"
+  en: "Yongjian Li (left) explains measured losses in electrical steel at poster FN-07. The plots on the right compare alternating and circular magnetisation."
+- file: 2019/mmm-intermag-2019-washington/zhang-bl06-motor-vibration.webp
+  width: 1536
+  height: 2048
+  zh: "张长庚在 BL-06 号海报前。展板以受压硅钢片的磁特性为基础，比较开关磁阻电机改进定子结构前后的转矩与振动。"
+  en: "Changgeng Zhang at poster BL-06. The study used measurements on silicon steel under compression to compare torque and vibration in two stator designs for a switched reluctance motor."
+washington_2019_exchange:
+- file: 2019/mmm-intermag-2019-washington/zhang-kanai-fn07.webp
+  width: 2048
+  height: 1536
+  zh: "1月17日，张长庚（左）与日本新潟工科大学金井靖（Yasushi Kanai）教授在 FN-07 号硅钢磁特性海报前合影。"
+  en: "Changgeng Zhang (left) and Professor Yasushi Kanai of Niigata Institute of Technology, Japan, at the FN-07 electrical steel poster on 17 January."
+washington_2019_sensors:
+- file: 2019/mmm-intermag-2019-washington/zhang-cm06-accelerometer.webp
+  width: 2048
+  height: 1536
+  zh: "张长庚在 CM-06 号海报前。展板右侧展示了硅压阻式加速度计的试验装置和不同磁场强度下的幅频、相频响应。"
+  en: "Zhang at poster CM-06. The right-hand panel shows the silicon piezoresistive accelerometer test rig and its amplitude and phase responses at different magnetic field strengths."
+- file: 2019/mmm-intermag-2019-washington/zhang-aq01-aq02-tactile-sensors.webp
+  width: 2048
+  height: 1536
+  zh: "张长庚在两项磁致伸缩触觉传感研究的海报之间。左侧 AQ-01 用机械手上的传感阵列识别抓取物，右侧 AQ-02 用仿生指尖扫描并识别表面材料。"
+  en: "Zhang between two magnetostrictive tactile-sensing posters. AQ-01 (left) uses a gripper-mounted array to identify grasped objects. AQ-02 (right) identifies surface materials by scanning them with a fingertip-like sensor."
