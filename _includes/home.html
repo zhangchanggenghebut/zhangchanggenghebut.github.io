@@ -23,7 +23,7 @@
         <p class="home-position">{{ labels.position | escape }}</p>
         <p>{{ site.laboratory[language] | escape }}</p>
         <p class="home-center">
-          <img class="home-center-mark" src="{{ '/assets/res/mags.svg' | relative_url }}?v=8a085083" alt="MAGS" width="1885" height="657">
+          {% include mags-wordmark.html class="home-center-mark" %}
           <span>{{ labels.center_name | escape }}</span>
         </p>
         <a class="home-email" href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a>
