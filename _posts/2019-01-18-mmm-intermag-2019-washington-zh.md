@@ -9,7 +9,13 @@ permalink: /zh/news/mmm-intermag-2019-washington/
 excerpt: 在华盛顿特区，张长庚介绍了考虑铁心旋转损耗的干式变压器分析，李永建展示了硅钢片在交变与旋转磁化下的实测铁损。
 ---
 
-2019年1月14日至18日，第十四届 MMM–INTERMAG 联合会议在美国华盛顿特区举行。河北工业大学张长庚、李永建赴美参会，在海报专场与同行交流了干式变压器的局部损耗，以及硅钢片在不同磁化路径下的铁损。会议由 AIP 出版与 IEEE 磁学会共同主办，安排了约 1500 项学术报告和海报展示，涵盖基础磁学、磁性材料及工程应用。[大会日程](https://intermagconference.com/files/2019_Joint_Program_Final_20181217.pdf)
+2019年1月14日至18日，第十四届 MMM–INTERMAG 联合会议在美国华盛顿特区举行。河北工业大学张长庚、李永建赴美参会，在海报专场与同行交流了干式变压器的局部损耗，以及硅钢片在不同磁化路径下的铁损。
+
+## 关于 MMM–INTERMAG 联合会议
+
+MMM–INTERMAG 是国际磁学界的重要会议。它由磁学与磁性材料年会（MMM）和 IEEE 国际磁学会议（INTERMAG）联合举办。MMM 的议题从磁性物理延伸到磁性材料及其应用，INTERMAG 则以应用磁学和信息存储技术见长。两会于 1976 年首次合办，此后通常每三年举行一次联合会议。[IEEE 磁学会会史](https://ieeemagnetics.org/files/ieeemagnetics/2022-07/Early_History_of_the_IEEE_Magnetics_Society_and_Introduction_to_IEEE_Magnetics_Letters.pdf)
+
+华盛顿会议由 AIP 出版与 IEEE 磁学会共同主办，美国物理学会参与协办。大会安排了约 1500 项学术报告和海报展示。首日教程讲授磁测量、计算磁学和铁磁共振，随后几天的专题研讨会涉及磁记录、生物传感和磁性材料能量采集。变压器与电感器、磁测量仪器与表征也各设专场，使研究材料磁化规律的学者和将这些规律用于设备设计的工程师有机会直接交流。[2019 年大会日程](https://intermagconference.com/files/2019_Joint_Program_Final_20181217.pdf)
 
 {% include news-photos.html group="washington_2019_posters" %}
 

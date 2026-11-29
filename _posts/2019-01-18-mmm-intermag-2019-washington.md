@@ -13,7 +13,13 @@ tags:
 excerpt: In Washington, DC, Zhang presented a finite-element study of a dry-type transformer, and Li discussed measurements of electrical steel under alternating and rotating magnetic fields.
 ---
 
-Changgeng Zhang and Yongjian Li of Hebei University of Technology presented research on transformer losses and electrical steel at the 14th Joint MMM–INTERMAG Conference in Washington, DC, on 14–18 January 2019. Jointly sponsored by AIP Publishing and the IEEE Magnetics Society, the meeting scheduled about 1,500 talks and posters spanning fundamental magnetism, magnetic materials and engineering applications. [Conference programme](https://intermagconference.com/files/2019_Joint_Program_Final_20181217.pdf)
+Changgeng Zhang and Yongjian Li of Hebei University of Technology presented research on transformer losses and electrical steel at the 14th Joint MMM–INTERMAG Conference in Washington, DC, on 14–18 January 2019.
+
+## About the Joint MMM–INTERMAG Conference
+
+The Joint MMM–INTERMAG Conference is a major international meeting in magnetism. It brings together two annual conferences with long histories. The Conference on Magnetism and Magnetic Materials (MMM) spans the physics of magnetism, magnetic materials and their applications. The IEEE International Magnetics Conference (INTERMAG) has a particular strength in applied magnetics and information storage. The two first met jointly in 1976 and have generally done so every three years since. [IEEE Magnetics Society history](https://ieeemagnetics.org/files/ieeemagnetics/2022-07/Early_History_of_the_IEEE_Magnetics_Society_and_Introduction_to_IEEE_Magnetics_Letters.pdf)
+
+AIP Publishing and the IEEE Magnetics Society jointly sponsored the Washington meeting in cooperation with the American Physical Society. The programme included about 1,500 talks and posters. Opening-day tutorials covered magnetometry, computational magnetism and ferromagnetic resonance. Symposia later in the week examined magnetic recording, biosensing and energy harvesting with magnetic materials. Dedicated sessions on transformers and inductors, and on magnetic instrumentation and characterisation, brought researchers who measure material behaviour into contact with engineers who use those measurements in device design. [2019 conference programme](https://intermagconference.com/files/2019_Joint_Program_Final_20181217.pdf)
 
 {% include news-photos.html group="washington_2019_posters" %}
 
