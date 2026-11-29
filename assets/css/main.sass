@@ -32,15 +32,23 @@ footer
     text-decoration: none
 
   .side-nav .userView
+    display: grid
+    grid-template-columns: minmax(0, 1fr) auto
+    grid-template-areas: "brand portrait" "name portrait" "email email"
+    align-items: center
+    gap: 6px 12px
+    padding: 16px
+
     .background
       background: linear-gradient(110deg, #14253a, #164957)
 
     .sidebar-brand
+      grid-area: brand
+      justify-self: start
       display: inline-flex
       align-items: center
       min-height: 44px
       max-width: 100%
-      vertical-align: top
 
       &:focus-visible
         outline: 2px solid #f4e7cb
@@ -51,6 +59,23 @@ footer
       width: 116px
       max-width: 100%
       height: auto
+
+    .sidebar-portrait
+      grid-area: portrait
+      display: block
+      width: 76px
+      height: auto
+      border-radius: 3px
+      outline: 1px solid rgba(244, 231, 203, .4)
+
+    .name
+      grid-area: name
+      margin: 0
+
+    .email
+      grid-area: email
+      padding: 0
+      overflow-wrap: anywhere
 
 .masthead-bar
   height: auto
