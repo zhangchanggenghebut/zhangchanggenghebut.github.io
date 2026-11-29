@@ -586,3 +586,21 @@ washington_2019_sensors:
   height: 1536
   zh: "张长庚在两项磁致伸缩触觉传感研究的海报之间。左侧 AQ-01 用机械手上的传感阵列识别抓取物，右侧 AQ-02 用仿生指尖扫描并识别表面材料。"
   en: "Zhang between two magnetostrictive tactile-sensing posters. AQ-01 (left) uses a gripper-mounted array to identify grasped objects. AQ-02 (right) identifies surface materials by scanning them with a fingertip-like sensor."
+vegas_2019_inductor:
+- file: 2019/mmm-2019-las-vegas/zhang-dw17-core-loss.webp
+  width: 2048
+  height: 1536
+  zh: "11月6日，张长庚在 DW-17 号铁损海报前。展板左侧为方波电压激励下的磁芯测试装置示意图，下方表格比较了两种方法在五个磁通密度测试点的计算误差。"
+  en: "Zhang at poster DW-17 on 6 November. The diagram shows the core-loss test under square-wave voltage. The table below compares the errors of the two methods at five flux densities."
+vegas_2019_motor:
+- file: 2019/mmm-2019-las-vegas/zhang-fr06-motor-design.webp
+  width: 1536
+  height: 2048
+  zh: "11月7日，张长庚在 FR-06 号海报前。左下方两幅截面图分别是 48 槽分数槽永磁电机和 18 槽径向磁通调制电机，右侧曲线给出电流与温升的关系。"
+  en: "Zhang at poster FR-06 on 7 November. The cross-sections at lower left show the 48-slot fractional-slot motor and the 18-slot radial-flux-modulated motor. The graph to their right plots temperature rise against current."
+vegas_2019_programme:
+- file: 2019/mmm-2019-las-vegas/mmm-2019-programme-cover.webp
+  width: 840
+  height: 1595
+  zh: "第64届磁学与磁性材料年会官方手册封面。会徽标注了举办地拉斯维加斯及会期 2019年11月4日至8日。"
+  en: "Cover of the official programme for the 64th Annual Conference on Magnetism and Magnetic Materials, held in Las Vegas on 4–8 November 2019."
