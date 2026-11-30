@@ -22,7 +22,8 @@
     <link rel="alternate" hreflang="en" href="{{ editions.en | absolute_url | escape }}">
     <link rel="alternate" hreflang="zh-CN" href="{{ editions.zh | absolute_url | escape }}">
     {% endif %}
-    <link rel="shortcut icon" type="image/x-icon" href="{{site.baseurl}}/assets/res/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="{{ '/assets/res/favicon.ico' | relative_url }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ '/assets/res/mags-192.png' | relative_url }}">
     <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/materialize/0.99.0/css/materialize.min.css">
     <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v=footer-identity-zh">
