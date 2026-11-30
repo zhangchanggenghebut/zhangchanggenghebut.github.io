@@ -34,6 +34,17 @@ google_tracking_id: "UA-96359860-1"
 google_site_verification: "UA-96359860-1"
 disqus_shortname: "Zhang Homepage"
 
+# Default link preview. Individual pages may supply their own image.
+defaults:
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /assets/res/mags-share.png
+        width: 512
+        height: 512
+        alt: MAGS
+
 # Build settings
 markdown: kramdown
 gems:
