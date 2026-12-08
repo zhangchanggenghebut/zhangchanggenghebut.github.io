@@ -20,14 +20,14 @@ labels:
 instruments:
   - id: weak-field
     summary:
-      zh: 用线圈产生测试磁场，通过锁相放大器读出传感器信号。
-      en: Generate a test field with coils and read the sensor signal with a lock-in amplifier.
+      zh: 用线圈产生测试磁场，通过锁相放大器读出传感器信号。整套系统预约。
+      en: Generate a test field with coils and read the sensor signal with a lock-in amplifier. Book the system as a whole.
     name:
       zh: 微弱磁场测量系统
       en: Ultra-Weak Magnetic Field Sensing System
     origin:
-      zh: 整套系统预约
-      en: Book the complete system
+      zh: 河北工业大学自研设备
+      en: Developed at Hebei University of Technology
     components:
       zh:
         - 苏黎世仪器锁相放大器（两台）
@@ -55,8 +55,8 @@ instruments:
       zh: 等离子火花烧结（SPS）装置
       en: Spark Plasma Sintering (SPS) System
     origin:
-      zh: 用于制备软磁复合材料
-      en: For preparing soft magnetic composites
+      zh: 河北工业大学自研设备
+      en: Developed at Hebei University of Technology
     specs:
       - zh: 烧结压力
         en: Sintering pressure

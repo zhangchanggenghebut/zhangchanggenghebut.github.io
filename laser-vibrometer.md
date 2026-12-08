@@ -8,6 +8,8 @@ title: "全场扫描式激光测振仪"
 
 [查看日历并预约激光测振仪](/calendar_vibrometer.html)
 
+<img src="{{ '/assets/img/equipment/laser-vibrometer.webp' | relative_url }}" width="788" height="723" alt="激光测振仪的三脚架扫描头与测量工作站" style="display:block;max-width:100%;height:auto">
+
 | 技术参数 | 指标 |
 |---|---|
 | 测量频率 | H 模式最高 100 kHz，V 模式最高 25 MHz，总范围 DC–25 MHz |

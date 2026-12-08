@@ -13,7 +13,7 @@
       <article class="instrument-entry" id="instrument-{{ instrument.id }}" aria-labelledby="name-{{ instrument.id }}">
         <div class="instrument-identity">
           <h2 id="name-{{ instrument.id }}"><a href="{{ instrument.details[language] | relative_url }}">{{ instrument.name[language] | escape }}</a></h2>
-          {% unless instrument.id == 'sps' %}<p>{{ instrument.origin[language] | escape }}</p>{% endunless %}
+          <p>{{ instrument.origin[language] | escape }}</p>
         </div>
         <div class="instrument-info">
           <p>{{ instrument.summary[language] | escape }}</p>
