@@ -19,7 +19,7 @@
           <p>{{ instrument.summary[language] | escape }}</p>
         </div>
         {% if instrument.fee %}{% assign fee_unit = instrument.fee_unit | default: 'per_sample' %}
-        <span class="instrument-fee"><strong>{{ instrument.fee }}</strong> {{ labels[fee_unit] | escape }}</span>
+        <span class="instrument-fee"><strong>{{ instrument.fee }}</strong> <span class="instrument-unit">{{ labels[fee_unit] | escape }}</span></span>
         {% endif %}
         <div class="instrument-links">
           <a class="instrument-book" href="{{ booking_url | relative_url }}" aria-label="{% if language == 'zh' %}预约设备{% else %}Book instrument{% endif %} · {{ instrument.name[language] | escape }}">{% if language == 'zh' %}预约设备{% else %}Book instrument{% endif %}</a>

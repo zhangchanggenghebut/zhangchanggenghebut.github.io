@@ -1,39 +1,112 @@
 .testing-services {
-  --ink: #29333a;
-  --link: #394e5b;
-  --muted: #55626b;
-  --rule: #d8dfe1;
+  --ink: #29343c;
+  --link: #354b59;
+  --muted: #596770;
+  --rule: #dfe4e7;
+  container: instrument-directory / inline-size;
   color: var(--ink);
-  margin: clamp(1.25rem, 3vw, 3rem) auto 3rem;
+  margin: clamp(1.5rem, 3vw, 2.75rem) auto 3rem;
   max-width: 1220px;
   font: 1rem/1.55 system-ui, sans-serif;
 }
-.testing-intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .9rem 2rem; padding: 0 0 1rem; border-bottom: 2px solid var(--ink); margin-bottom: 1.25rem; }
-.testing-intro h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.12; font-weight: 700; letter-spacing: -.035em; }
-.testing-intro p { margin: 0; font-size: .91rem; color: var(--muted); }
-.testing-services a { color: var(--link); text-underline-offset: .2em; }
-.testing-intro a { text-decoration: underline; overflow-wrap: anywhere; }
-.instrument-entry { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(6rem,.4fr) max-content; align-items: start; gap: .6rem clamp(.8rem,1.8vw,1.5rem); padding: 1.25rem .35rem; background: #fff; border-bottom: 1px solid var(--rule); }
-.instrument-entry h2 { margin: 0; font-size: clamp(1.1rem,1.45vw,1.42rem); font-weight: 680; line-height: 1.3; color: inherit; }
-.instrument-identity h2 a { color: inherit; text-decoration: underline; text-decoration-color: #a3afb6; text-decoration-thickness: 1px; }
-.instrument-identity h2 a:hover, .instrument-identity h2 a:focus-visible { color: var(--link); text-decoration-color: currentColor; }
-.instrument-identity p { margin: .35rem 0 0; color: var(--muted); font-size: .93rem; }
-.instrument-info > p { margin: 0; }
-.instrument-fee { grid-column: 3; text-align: right; white-space: nowrap; font-size: .92rem; }
-.instrument-fee strong { font-size: 1.18rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.instrument-links { grid-column: 4; display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
-.testing-services .instrument-book { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: .45rem 1rem; box-sizing: border-box; background: #f6f7f8; border: 1px solid #aebbc3; border-radius: .4rem; color: #2c404e; font-size: .98rem; text-decoration: none; font-weight: 650; }
-.testing-services .instrument-book:hover { background: #e7ecef; }
-.testing-services a:focus-visible { outline: 3px solid #416881; outline-offset: 3px; }
-@media (max-width: 850px) {
-  .instrument-entry { grid-template-columns: minmax(0,1fr) max-content; }
-  .instrument-info { grid-column: 1; grid-row: 2; }
-  .instrument-fee { grid-column: 2; grid-row: 1; }
-  .instrument-links { grid-column: 2; grid-row: 2; }
+.testing-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  padding: 0 .5rem 1.1rem;
+  border-bottom: 1px solid #8c999f;
 }
-@media (max-width: 600px) {
-  .instrument-entry { grid-template-columns: minmax(0,1fr) auto; padding: 1rem 0; }
-  .instrument-identity, .instrument-info { grid-column: 1 / -1; }
-  .instrument-fee { grid-column: 2; grid-row: 3; align-self: center; }
-  .instrument-links { grid-column: 1; grid-row: 3; flex-direction: row; align-items: center; flex-wrap: wrap; gap: .45rem .75rem; }
+.testing-intro h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3.35vw, 2.85rem);
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.testing-intro p { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--muted); }
+.testing-services a { color: var(--link); text-underline-offset: .21em; }
+.testing-intro a { text-decoration: underline; text-decoration-color: #a4afb5; overflow-wrap: anywhere; }
+.instrument-entry {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.18fr) 7.75rem max-content;
+  align-items: center;
+  column-gap: clamp(.9rem, 2vw, 1.75rem);
+  row-gap: .45rem;
+  min-width: 0;
+  padding: 1.15rem .5rem;
+  border-bottom: 1px solid var(--rule);
+  background: #fff;
+}
+.instrument-entry h2 {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.4vw, 1.32rem);
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.instrument-identity h2 a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #b5bec3;
+  text-decoration-thickness: 1px;
+}
+.instrument-identity h2 a:hover, .instrument-identity h2 a:focus-visible,
+.testing-intro a:hover { color: var(--link); text-decoration-color: currentColor; }
+.instrument-identity p { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.instrument-info p { margin: 0; color: #43515a; line-height: 1.65; text-wrap: pretty; overflow-wrap: anywhere; }
+.instrument-fee {
+  grid-column: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: .33em;
+  white-space: nowrap;
+}
+.instrument-fee strong { font-size: 1.12rem; font-weight: 650; font-variant-numeric: lining-nums tabular-nums; }
+.instrument-unit { color: var(--muted); font-size: .91rem; }
+.instrument-links { grid-column: 4; justify-self: end; }
+.testing-services .instrument-book {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: .5rem .95rem;
+  border: 1px solid #b9c4ca;
+  border-radius: .45rem;
+  background: #f8f9fa;
+  color: #324650;
+  font-size: .96rem;
+  line-height: 1.25;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .instrument-entry:hover { background: #fafbfc; }
+  .testing-services .instrument-book:hover { border-color: #8999a2; background: #eef2f4; }
+}
+.testing-services a:focus-visible { outline: 2px solid #416881; outline-offset: 3px; }
+@container instrument-directory (max-width: 48rem) {
+  .instrument-entry {
+    grid-template-columns: minmax(0,1fr) max-content;
+    grid-template-areas: "identity price" "info book";
+    column-gap: 1.25rem;
+  }
+  .instrument-identity { grid-area: identity; }
+  .instrument-info { grid-area: info; }
+  .instrument-fee { grid-area: price; }
+  .instrument-links { grid-area: book; }
+}
+@container instrument-directory (max-width: 32rem) {
+  .testing-intro { padding: 0 0 1rem; }
+  .instrument-entry {
+    grid-template-areas: "identity identity" "info info" "price book";
+    padding: 1.1rem 0;
+  }
+  .instrument-fee { justify-content: flex-start; }
+  .instrument-fee, .instrument-links { margin-top: .25rem; }
 }
