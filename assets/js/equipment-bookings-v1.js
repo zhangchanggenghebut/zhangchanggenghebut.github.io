@@ -6,7 +6,7 @@ const el=id=>document.getElementById('bk-'+id);
 const device=root.dataset.device;
 const english=root.dataset.language==='en';
 const tr=(zh,en)=>english?en:zh;
-const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3'};
+const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3',vibrometer:tr('激光测振仪','Laser vibrometer')};
 const base='https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings';
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');

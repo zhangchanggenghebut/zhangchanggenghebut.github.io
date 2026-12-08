@@ -12,12 +12,23 @@
           <p>{{ instrument.origin[language] | escape }}</p>
         </div>
         <dl>
+          {% if instrument.specs %}
+          {% for spec in instrument.specs %}
+          <dt>{{ spec[language] | escape }}</dt><dd>{{ spec.value | escape }}</dd>
+          {% endfor %}
+          {% else %}
           <dt>{{ labels.sample | escape }}</dt><dd>{{ instrument.sample[language] | escape }}</dd>
           <dt>{{ labels.materials | escape }}</dt><dd>{{ instrument.materials[language] | escape }}</dd>
           <dt>{{ labels.deliverables | escape }}</dt><dd>{{ instrument.deliverables[language] | escape }}</dd>
+          {% endif %}
         </dl>
         <div class="testing-actions">
+          {% if instrument.details %}
+          <a href="{{ instrument.details[language] | relative_url }}">{% if language == 'zh' %}设备详情{% else %}Instrument details{% endif %}</a>
+          {% endif %}
+          {% if instrument.fee %}
           <p class="testing-price"><strong>{{ instrument.fee }}</strong> {{ labels.per_sample | escape }}</p>
+          {% endif %}
           {% assign booking_url = instrument.calendar %}
           {% if language == 'en' %}{% assign booking_url = booking_url | replace: '.html', '-en.html' %}{% endif %}
           <a href="{{ booking_url | relative_url }}" aria-label="{{ instrument.name[language] | escape }} · {{ labels.calendar | escape }}">{{ labels.calendar | escape }}</a>

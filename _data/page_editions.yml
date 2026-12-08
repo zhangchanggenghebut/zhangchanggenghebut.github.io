@@ -85,3 +85,5 @@ modern_circuit_2026_conclusion:
 equipment_evico: {en: /calendar-en, zh: /calendar}
 equipment_rotating: {en: /calendar_rm-en, zh: /calendar_rm}
 equipment_nanomoke: {en: /calendar_nanomoke-en, zh: /calendar_nanomoke}
+equipment_vibrometer: {en: /calendar_vibrometer-en, zh: /calendar_vibrometer}
+laser_vibrometer: {en: /laser-vibrometer-en, zh: /laser-vibrometer}

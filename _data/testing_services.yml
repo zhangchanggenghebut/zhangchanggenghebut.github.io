@@ -1,7 +1,7 @@
 labels:
   zh:
     title: 测试服务
-    contact: 预约磁性测试或确认可用时段，请联系
+    contact: 咨询设备测试或可用时段，请联系
     sample: 样品形状与尺寸
     materials: 适用材料
     deliverables: 测试结果
@@ -9,7 +9,7 @@ labels:
     calendar: 查看设备日历
   en:
     title: Testing Service
-    contact: For magnetic testing and availability, email
+    contact: For instrument testing and availability, email
     sample: Sample geometry
     materials: Materials
     deliverables: Test results
@@ -70,3 +70,24 @@ instruments:
       en: Magnetic domain observation report and surface hysteresis loop
     fee: 300
     calendar: /calendar_nanomoke.html
+  - id: vibrometer
+    name:
+      zh: 全场扫描式激光测振仪
+      en: Scanning laser Doppler vibrometer
+    origin:
+      zh: Polytec PSV QTec HV，德国
+      en: Polytec PSV QTec HV, Germany
+    specs:
+      - zh: 测量频率
+        en: Frequency range
+        value: DC–25 MHz
+      - zh: 最大振动速度
+        en: Maximum vibration velocity
+        value: ±30 m/s
+      - zh: 最大扫描网格
+        en: Maximum scan grid
+        value: 512 × 512
+    details:
+      zh: /laser-vibrometer.html
+      en: /laser-vibrometer-en.html
+    calendar: /calendar_vibrometer.html
