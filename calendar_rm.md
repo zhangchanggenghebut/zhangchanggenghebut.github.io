@@ -1,7 +1,6 @@
 ---
 layout: page
-title: "Reservation for rotating magnetization tester"
-css: ["projects.css"]
-js: ["morphext.min.js", "about.js"]
+lang: zh-CN
+title: "旋转磁化测量仪预约"
 ---
-{% include calendar_rm.html %}
+{% include equipment-booking.html device="rotating" %}

@@ -18,7 +18,9 @@
         </dl>
         <div class="testing-actions">
           <p class="testing-price"><strong>{{ instrument.fee }}</strong> {{ labels.per_sample | escape }}</p>
-          <a href="{{ instrument.calendar | relative_url }}" aria-label="{{ instrument.name[language] | escape }} · {{ labels.calendar | escape }}">{{ labels.calendar | escape }}</a>
+          {% assign booking_url = instrument.calendar %}
+          {% if language == 'en' %}{% assign booking_url = booking_url | replace: '.html', '-en.html' %}{% endif %}
+          <a href="{{ booking_url | relative_url }}" aria-label="{{ instrument.name[language] | escape }} · {{ labels.calendar | escape }}">{{ labels.calendar | escape }}</a>
         </div>
       </article>
     {% endfor %}

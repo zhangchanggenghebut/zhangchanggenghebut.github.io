@@ -4,7 +4,9 @@ const root=document.getElementById('mags-booking');
 if(!root) return;
 const el=id=>document.getElementById('bk-'+id);
 const device=root.dataset.device;
-const names={evico:'Evico',rotating:'旋转磁化测量仪',nanomoke:'NanoMOKE3'};
+const english=root.dataset.language==='en';
+const tr=(zh,en)=>english?en:zh;
+const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3'};
 const base='https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings';
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');
@@ -14,10 +16,33 @@ entry.elements.day.value=today;
 function note(msg,err=false,inside=false){
  const p=el(inside?'dialog-status':'status');p.textContent=msg;p.className=err?'bk-error':'';
 }
+const englishErrors={
+  "尝试过于频繁，请在 15 分钟后重试。": "Too many attempts. Try again in 15 minutes.",
+  "预约信息格式有误。": "Check the booking details.",
+  "请填写姓名、用途、日期和有效的起止时间。": "Enter a name, purpose, date and valid start and end times.",
+  "请选择设备和月份。": "Select a device and month.",
+  "请求来源无效。": "The request origin is invalid.",
+  "内容过长。": "The input is too long.",
+  "请求格式错误。": "Invalid request.",
+  "预约服务配置中。": "The booking service is being configured.",
+  "请输入 4 位数字预约码。": "Enter a 4-digit booking code.",
+  "时段已被占用，请换一个时段。": "This time slot is already booked. Please choose another.",
+  "请输入 4 位数字码。": "Enter a 4-digit code.",
+  "请选择预约。": "Select a reservation.",
+  "管理码或预约码不正确。": "Incorrect administrator or booking code.",
+  "请重新验证管理码或预约码。": "Please verify your code again.",
+  "请选择月份。": "Select a month.",
+  "此码不能管理该预约。": "This code cannot manage this reservation.",
+  "这条预约已取消。": "This reservation has already been cancelled.",
+  "预约已更新，请刷新后重试。": "The booking has changed. Refresh and try again.",
+  "未知操作。": "Unknown action.",
+  "时段冲突或记录已更新，请刷新。": "Time slot conflict or booking changed. Please refresh.",
+  "服务暂时不可用，请重试。": "The service is temporarily unavailable. Please try again."
+};
 async function api(data,query){
  const resp=await fetch(base+(query?'?'+new URLSearchParams(query):''),data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'}:{cache:'no-store'});
- let body;try{body=await resp.json()}catch{throw Error('预约服务未响应，请稍后刷新。')}
- if(!resp.ok){const error=Error(body.error||'操作未完成。');error.status=resp.status;throw error}
+ let body;try{body=await resp.json()}catch{throw Error(tr("预约服务未响应，请稍后刷新。","The booking service did not respond. Please refresh and try again."))}
+ if(!resp.ok){const error=Error((english?englishErrors[body.error]:body.error)||tr("操作未完成。","The request could not be completed."));error.status=resp.status;throw error}
  return body;
 }
 function node(tag,txt){const e=document.createElement(tag);e.textContent=txt;return e}
@@ -39,40 +64,59 @@ el('close').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{token='';selected=null;edit.reset();el('unlock').reset()});
 function renderSlots(){
  const list=el('slots');list.replaceChildren();
- if(dayFilter)list.append(button('显示整月',()=>{dayFilter='';renderSlots()}));
+ if(dayFilter)list.append(button(tr("显示整月","Show full month"),()=>{dayFilter='';renderSlots()}));
  const visible=slots.filter(x=>!dayFilter||x.day===dayFilter);
- if(!visible.length)list.append(node('p',dayFilter?'该日暂无预约。':'本月暂无预约。'));
- for(const r of visible)list.append(line(r.day+'　'+r.start+'–'+r.end,button('管理我的预约',()=>openBooking(r,false))));
+ if(!visible.length)list.append(node('p',dayFilter?tr("该日暂无预约。","No bookings on this date."):tr("本月暂无预约。","No bookings this month.")));
+ for(const r of visible)list.append(line(r.day+'　'+r.start+'–'+r.end+'　'+r.owner,button(tr("管理我的预约","Manage my booking"),()=>openBooking(r,false))));
 }
 function calendar(){
- const grid=el('calendar');grid.replaceChildren();for(const d of '一二三四五六日')grid.append(node('span',d));
- const [y,m]=month.value.split('-').map(Number),n=new Date(y,m,0).getDate();
- for(let i=0;i<(new Date(y,m-1,1).getDay()+6)%7;i++)grid.append(node('span',''));
- for(let i=1;i<=n;i++){const day=month.value+'-'+String(i).padStart(2,'0'),busy=slots.some(x=>x.day===day);
- const b=button(String(i),()=>{dayFilter=day;entry.elements.day.value=day;renderSlots()});b.setAttribute('aria-label',day+(busy?' 有预约':''));if(busy)b.className='busy';grid.append(b)}
+ const grid=el('calendar');
+ grid.replaceChildren();
+ const weekdays=english?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:Array.from('一二三四五六日');
+ for(const label of weekdays)grid.append(node('span',label));
+ const [year,m]=month.value.split('-').map(Number);
+ const count=new Date(year,m,0).getDate();
+ for(let i=0;i<(new Date(year,m-1,1).getDay()+6)%7;i++)grid.append(node('span',''));
+ for(let i=1;i<=count;i++){
+  const date=month.value+'-'+String(i).padStart(2,'0');
+  const day=button('',()=>{dayFilter=date;entry.elements.day.value=date;renderSlots()});
+  const number=node('span',String(i));number.className='bk-day';day.append(number);
+  const accessible=[date];
+  if(date===today)day.setAttribute('aria-current','date');
+  for(const slot of slots.filter(row=>row.day===date)){
+   const time=slot.start+'–'+slot.end;
+   const event=node('span','');event.className='bk-event';
+   const hours=node('span',time);hours.className='bk-time';
+   const owner=node('span',slot.owner);owner.className='bk-owner';
+   event.append(hours,owner);day.append(event);day.className='busy';
+   accessible.push(time+' '+slot.owner);
+  }
+  day.setAttribute('aria-label',accessible.join(', '));
+  grid.append(day);
+ }
 }
 async function adminPanel(){
  const session=admin,period=month.value;if(!session)return;
  let r;try{r=await api({action:'list',month:period,token:session})}catch(e){if(admin===session)logout();throw e}
  if(admin!==session||period!==month.value)return;
- const box=el('management');box.replaceChildren(node('h3','全部设备预约 · '+period),button('退出管理',logout));el('admin-login').hidden=true;
- if(!r.items.length)box.append(node('p','本月暂无预约。'));
- for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+' · '+row.title,button('管理',()=>openBooking(row,true))));
+ const box=el('management');box.replaceChildren(node('h3',tr("全部设备预约 · ","All equipment bookings · ")+period),button(tr("退出管理","Sign out"),logout));el('admin-login').hidden=true;
+ if(!r.items.length)box.append(node('p',tr("本月暂无预约。","No bookings this month.")));
+ for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+' · '+row.title,button(tr("管理","Manage"),()=>openBooking(row,true))));
 }
 async function refresh(){
  const seq=++generation;
  try{const r=await api(null,{month:month.value,device});if(seq!==generation)return;slots=r.items;calendar();renderSlots();el('export').disabled=false;await adminPanel()}
- catch(e){if(seq===generation){el('calendar').replaceChildren();el('slots').replaceChildren();el('export').disabled=true;note('读取失败，请刷新重试。'+e.message,true)}}
+ catch(e){if(seq===generation){el('calendar').replaceChildren();el('slots').replaceChildren();el('export').disabled=true;note(tr("读取失败，请刷新重试。","Could not load bookings. Please refresh. ")+e.message,true)}}
 }
 month.onchange=()=>{if(!month.value)return;dayFilter='';note('');refresh()};
-submit(entry,async()=>{const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note('预约已保存。请保管好你的 4 位预约码。');await refresh()});
-submit(el('login'),async()=>{const r=await api({action:'admin-login',pin:el('login').elements.pin.value});el('login').reset();admin=r.token;clearTimeout(expiry);expiry=setTimeout(logout,15*60*1000);await adminPanel();note('已进入管理员模式。')});
+submit(entry,async()=>{const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note(tr("预约已保存。请保管好你的 4 位预约码。","Booking saved. Keep your 4-digit booking code."));await refresh()});
+submit(el('login'),async()=>{const r=await api({action:'admin-login',pin:el('login').elements.pin.value});el('login').reset();admin=r.token;clearTimeout(expiry);expiry=setTimeout(logout,15*60*1000);await adminPanel();note(tr("已进入管理员模式。","Signed in as administrator."))});
 submit(el('unlock'),async()=>{const id=selected.id;const r=await api({action:'unlock',id,pin:el('unlock').elements.pin.value});const row=await api({action:'read',id,token:r.token});if(!dialog.open||selected?.id!==id)return;token=r.token;el('unlock').reset();showDetails(row);note('',false,true)});
-submit(edit,async()=>{const v=formValues(edit);await api({...v,action:'edit',id:selected.id,revision:selected.revision,token});dialog.close();month.value=v.day.slice(0,7);dayFilter='';note('修改已保存。');await refresh()});
-el('cancel').onclick=async ev=>{if(!selected||!confirm('确定取消这条设备预约？'))return;const b=ev.currentTarget;b.disabled=true;try{await api({action:'cancel',id:selected.id,revision:selected.revision,token});dialog.close();note('预约已取消。');await refresh()}catch(e){note(e.message,true,true)}finally{b.disabled=false}};
+submit(edit,async()=>{const v=formValues(edit);await api({...v,action:'edit',id:selected.id,revision:selected.revision,token});dialog.close();month.value=v.day.slice(0,7);dayFilter='';note(tr("修改已保存。","Changes saved."));await refresh()});
+el('cancel').onclick=async ev=>{if(!selected||!confirm(tr("确定取消这条设备预约？","Cancel this equipment reservation?")))return;const b=ev.currentTarget;b.disabled=true;try{await api({action:'cancel',id:selected.id,revision:selected.revision,token});dialog.close();note(tr("预约已取消。","Reservation cancelled."));await refresh()}catch(e){note(e.message,true,true)}finally{b.disabled=false}};
 el('export').onclick=()=>{const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MAGS//Equipment Bookings//ZH'];
  const stamp=(day,t)=>new Date(day+'T'+t+':00+08:00').toISOString().replace(/[:-]|\.\d{3}/g,'');
- for(const r of slots)ics.push('BEGIN:VEVENT','UID:'+r.id+'@mags','DTSTAMP:'+new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),'DTSTART:'+stamp(r.day,r.start),'DTEND:'+stamp(r.day,r.end),'SUMMARY:'+names[device]+' 设备预约','END:VEVENT');
+ for(const r of slots)ics.push('BEGIN:VEVENT','UID:'+r.id+'@mags','DTSTAMP:'+new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),'DTSTART:'+stamp(r.day,r.start),'DTEND:'+stamp(r.day,r.end),'SUMMARY:'+names[device]+tr(" 设备预约"," reservation"),'END:VEVENT');
  ics.push('END:VCALENDAR');const url=URL.createObjectURL(new Blob([ics.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));const a=node('a','');a.href=url;a.download=device+'-'+month.value+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 refresh();
 })();

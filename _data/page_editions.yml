@@ -81,3 +81,7 @@ beijing_teaching_workshop_2025:
 modern_circuit_2026_conclusion:
   en: /2026/11/30/modern-circuit-course-concludes
   zh: /zh/news/modern-circuit-course-concludes/
+
+equipment_evico: {en: /calendar-en, zh: /calendar}
+equipment_rotating: {en: /calendar_rm-en, zh: /calendar_rm}
+equipment_nanomoke: {en: /calendar_nanomoke-en, zh: /calendar_nanomoke}

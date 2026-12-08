@@ -1,7 +1,6 @@
 ---
 layout: page
-title: "Reservation for MOKE(Evico)"
-css: ["projects.css"]
-js: ["morphext.min.js", "about.js"]
+lang: zh-CN
+title: "Evico 磁光克尔显微镜预约"
 ---
-{% include calendar.html %}
+{% include equipment-booking.html device="evico" %}

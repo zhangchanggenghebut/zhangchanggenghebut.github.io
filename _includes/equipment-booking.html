@@ -1,31 +1,39 @@
-<section id="mags-booking" data-device="{{ include.device }}" aria-label="设备预约">
-  <h2>{{ include.title }}预约</h2>
-  <label>查看月份 <input type="month" id="bk-month" required></label>
-  <span>北京时间</span>
+{% assign bookingLabels = site.data.equipment_booking_labels[page.lang] %}
+<section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}" aria-label="{{ bookingLabels.calendar }}">
+  
+  <label>{{ bookingLabels.month }} <input type="month" id="bk-month" required></label>
+  <span>{{ bookingLabels.timezone }}</span>
   <p id="bk-status" role="status" aria-live="polite"></p>
-  <div id="bk-calendar" class="bk-grid" aria-label="月历"></div>
-  <h3>已预约时段</h3>
+  <div class="bk-calendar-wrap"><div id="bk-calendar" class="bk-grid" aria-label="{{ bookingLabels.monthGrid }}"></div></div>
+  <h3>{{ bookingLabels.slots }}</h3>
   <div id="bk-slots"></div>
-  <button type="button" id="bk-export">导出本月日历（ICS）</button>
-  <h3>新建预约</h3>
+  <button type="button" id="bk-export">{{ bookingLabels.exportMonth }}</button>
+  <h3>{{ bookingLabels.newBooking }}</h3>
+  <p>{{ bookingLabels.publicHint }}</p>
   <form id="bk-new">
     {% include equipment-booking-fields.html %}
-    <label>设置 4 位预约码<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="new-password"></label>
-    <button type="submit">提交预约</button>
+    <label>{{ bookingLabels.pin }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="new-password"></label>
+    <button type="submit">{{ bookingLabels.submit }}</button>
   </form>
-  <details id="bk-admin-login"><summary>管理员登录</summary>
-    <form id="bk-login"><label>管理员码<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label><button>登录</button></form>
+  <details id="bk-admin-login"><summary>{{ bookingLabels.adminLogin }}</summary>
+    <form id="bk-login"><label>{{ bookingLabels.adminCode }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label><button>{{ bookingLabels.signIn }}</button></form>
   </details>
   <div id="bk-management"></div>
   <dialog id="bk-dialog">
-    <button type="button" id="bk-close" aria-label="关闭">关闭</button>
+    <button type="button" id="bk-close" aria-label="{{ bookingLabels.close }}">{{ bookingLabels.close }}</button>
     <h3 id="bk-dialog-title"></h3>
     <p id="bk-dialog-status" role="status"></p>
-    <form id="bk-unlock"><label>这条预约的 4 位预约码<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button>验证预约码</button></form>
-    <form id="bk-edit" hidden>{% include equipment-booking-fields.html %}<button>保存修改</button> <button id="bk-cancel" type="button">取消这条预约</button></form>
+    <form id="bk-unlock"><label>{{ bookingLabels.ownerPin }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button>{{ bookingLabels.verify }}</button></form>
+    <form id="bk-edit" hidden>{% include equipment-booking-fields.html %}<button>{{ bookingLabels.save }}</button> <button id="bk-cancel" type="button">{{ bookingLabels.cancel }}</button></form>
   </dialog>
 </section>
 <style>
 #mags-booking{max-width:780px;margin:1rem auto;padding:1rem;color:#203747;font:16px/1.6 system-ui,sans-serif}#mags-booking form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.8rem;margin:1rem 0}#mags-booking [hidden]{display:none!important}#mags-booking label{display:block;color:inherit;font-size:1rem}#mags-booking input,#mags-booking textarea{box-sizing:border-box;width:100%;padding:.5rem;height:auto;border:1px solid #b6c4cc;border-radius:.3rem;background:white;color:#152733;font:inherit}#mags-booking input[type=month]{width:auto}#mags-booking button{cursor:pointer;border:1px solid #597282;border-radius:.3rem;background:white;color:#18394b;padding:.45rem .7rem;font:inherit}#mags-booking form button{align-self:end;background:#194b63;color:white}#mags-booking button:disabled{opacity:.5}#mags-booking summary{cursor:pointer}#bk-admin-login{margin-top:2rem}#bk-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,600px);max-height:85vh;padding:1.2rem;border:1px solid #73848c;border-radius:.5rem}#bk-dialog::backdrop{background:#132b3b66}.bk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.bk-grid button{min-height:3rem}.bk-grid .busy{background:#d9ebf2!important}.bk-line{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid #dae2e6}.bk-error{color:#943122}
+
+.bk-calendar-wrap{max-width:100%;overflow-x:auto}
+#mags-booking .bk-grid{min-width:550px;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+#mags-booking .bk-grid button{display:flex;flex-direction:column;align-items:stretch;text-align:left;justify-content:flex-start;gap:.22rem;min-height:3.3rem;padding:.28rem;border-color:#cbdae1;background:#fff;white-space:normal}
+#mags-booking .bk-grid .busy{background:#edf6fa!important}
+.bk-day{font-weight:650}.bk-event{display:block;border-left:3px solid #357492;padding:.18rem .22rem;background:white;line-height:1.25}.bk-time{display:block;font-size:.78rem;font-variant-numeric:tabular-nums;white-space:nowrap}.bk-owner{display:block;font-size:.83rem;overflow-wrap:anywhere}.bk-line>span{overflow-wrap:anywhere;min-width:0}#mags-booking .bk-grid [aria-current=date]{outline:2px solid #346c88;outline-offset:-2px}
 </style>
-<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=2" defer></script>

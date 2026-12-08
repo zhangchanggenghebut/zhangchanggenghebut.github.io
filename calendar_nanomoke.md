@@ -1,7 +1,6 @@
 ---
 layout: page
-title: "Reservation for NanoMOKE3"
-css: ["projects.css"]
-js: ["morphext.min.js", "about.js"]
+lang: zh-CN
+title: "NanoMOKE3 激光磁光克尔显微镜预约"
 ---
-{% include calendar_nanomoke.html %}
+{% include equipment-booking.html device="nanomoke" %}
