@@ -11,16 +11,15 @@
       {% assign booking_url = instrument.calendar %}
       {% if language == 'en' %}{% assign booking_url = booking_url | replace: '.html', '-en.html' %}{% endif %}
       <article class="instrument-entry" id="instrument-{{ instrument.id }}" aria-labelledby="name-{{ instrument.id }}">
-        <a class="instrument-identity" href="{{ instrument.details[language] | relative_url }}" aria-labelledby="name-{{ instrument.id }}">
-          <span class="instrument-thumbnail">
-            <img src="{{ '/assets/img/equipment/thumbnails/' | append: instrument.id | append: '.webp' | relative_url }}" width="272" height="212" alt="" decoding="async">
-            {% if instrument.id == 'weak-field' or instrument.id == 'rotating' %}<small>{% if language == 'zh' %}示意图{% else %}Diagram{% endif %}</small>{% endif %}
-          </span>
-          <div>
-            <h2 id="name-{{ instrument.id }}">{{ instrument.name[language] | escape }}</h2>
-            <p>{{ instrument.origin[language] | escape }}</p>
-          </div>
-        </a>
+        <div class="instrument-identity">
+          <h2 id="name-{{ instrument.id }}">
+            <a class="instrument-name" href="{{ instrument.details[language] | relative_url }}">
+              <img class="instrument-icon" src="{{ '/assets/img/equipment/thumbnails/' | append: instrument.id | append: '.webp' | relative_url }}?v=detail" width="18" height="18" alt="" decoding="async"{% if instrument.id == 'weak-field' or instrument.id == 'rotating' %} title="{% if language == 'zh' %}设备示意图{% else %}Instrument diagram{% endif %}"{% endif %}>
+              <span>{{ instrument.name[language] | escape }}</span>
+            </a>
+          </h2>
+          <p>{{ instrument.origin[language] | escape }}</p>
+        </div>
         <div class="instrument-info">
           <p>{{ instrument.summary[language] | escape }}</p>
         </div>
