@@ -1,0 +1,17 @@
+{% assign instrument = site.data.testing_services.instruments | where: 'id', include.device | first %}
+{% assign lang = include.lang %}
+{% assign labels = site.data.testing_services.labels[lang] %}
+{% assign booking = instrument.calendar %}
+{% if lang == 'en' %}{% assign booking = booking | replace: '.html', '-en.html' %}{% endif %}
+<p>{{ instrument.origin[lang] | escape }}</p>
+<p>{{ instrument.summary[lang] | escape }}</p>
+<dl>
+  <dt><strong>{{ labels.sample | escape }}</strong></dt>
+  <dd>{{ instrument.sample[lang] | escape }}</dd>
+  <dt><strong>{{ labels.materials | escape }}</strong></dt>
+  <dd>{{ instrument.materials[lang] | escape }}</dd>
+  <dt><strong>{{ labels.deliverables | escape }}</strong></dt>
+  <dd>{{ instrument.deliverables[lang] | escape }}</dd>
+</dl>
+<p><strong>{% if lang == 'en' %}Testing fee{% else %}测试费用{% endif %}</strong>　{{ instrument.fee }} {{ labels.per_sample | escape }}</p>
+<p><a href="{{ booking | relative_url }}">{% if lang == 'en' %}View availability and book this instrument{% else %}查看空闲时段并预约设备{% endif %}</a></p>

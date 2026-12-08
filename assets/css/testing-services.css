@@ -12,24 +12,19 @@
 .testing-intro h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.12; font-weight: 700; letter-spacing: -.035em; }
 .testing-intro p { margin: 0; font-size: .91rem; color: var(--muted); }
 .testing-services a { color: var(--link); text-underline-offset: .2em; }
-.testing-intro a, .instrument-more { text-decoration: underline; overflow-wrap: anywhere; }
+.testing-intro a { text-decoration: underline; overflow-wrap: anywhere; }
 .instrument-entry { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(6rem,.4fr) max-content; align-items: start; gap: .6rem clamp(.8rem,1.8vw,1.5rem); padding: 1.25rem .35rem; background: #fff; border-bottom: 1px solid var(--rule); }
 .instrument-entry h2 { margin: 0; font-size: clamp(1.1rem,1.45vw,1.42rem); font-weight: 680; line-height: 1.3; color: inherit; }
+.instrument-identity h2 a { color: inherit; text-decoration: underline; text-decoration-color: #a3afb6; text-decoration-thickness: 1px; }
+.instrument-identity h2 a:hover, .instrument-identity h2 a:focus-visible { color: var(--link); text-decoration-color: currentColor; }
 .instrument-identity p { margin: .35rem 0 0; color: var(--muted); font-size: .93rem; }
 .instrument-info > p { margin: 0; }
-.instrument-info summary { display: list-item; cursor: pointer; width: fit-content; font-size: .94rem; font-weight: 600; padding: .4rem 0; color: var(--link); }
-.instrument-info ul, .instrument-info dl { margin: .3rem 0 .6rem; }
-.instrument-info ul { padding-left: 1.3rem; }
-.instrument-info ul li { list-style-type: disc; margin: .15rem 0; }
-.instrument-info dt { font-size: .88rem; font-weight: 650; }
-.instrument-info dd { margin: 0 0 .45rem; }
 .instrument-fee { grid-column: 3; text-align: right; white-space: nowrap; font-size: .92rem; }
 .instrument-fee strong { font-size: 1.18rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .instrument-links { grid-column: 4; display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
 .testing-services .instrument-book { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: .45rem 1rem; box-sizing: border-box; background: #f6f7f8; border: 1px solid #aebbc3; border-radius: .4rem; color: #2c404e; font-size: .98rem; text-decoration: none; font-weight: 650; }
 .testing-services .instrument-book:hover { background: #e7ecef; }
-.instrument-more { font-size: .91rem; }
-.testing-services :is(a,summary):focus-visible { outline: 3px solid #416881; outline-offset: 3px; }
+.testing-services a:focus-visible { outline: 3px solid #416881; outline-offset: 3px; }
 @media (max-width: 850px) {
   .instrument-entry { grid-template-columns: minmax(0,1fr) max-content; }
   .instrument-info { grid-column: 1; grid-row: 2; }

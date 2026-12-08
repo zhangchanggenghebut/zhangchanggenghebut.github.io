@@ -90,6 +90,9 @@ instruments:
       zh: 磁畴观测报告
       en: Magnetic domain observation report
     fee: 300
+    details:
+      zh: /evico-kerr-microscope.html
+      en: /evico-kerr-microscope-en.html
     calendar: /calendar.html
   - id: rotating
     summary:
@@ -111,6 +114,9 @@ instruments:
       zh: B–H 磁滞回线报告、磁损耗报告
       en: B–H hysteresis loop and magnetic loss reports
     fee: 200
+    details:
+      zh: /rotating-magnetization-tester.html
+      en: /rotating-magnetization-tester-en.html
     calendar: /calendar_rm.html
   - id: nanomoke
     summary:
@@ -132,6 +138,9 @@ instruments:
       zh: 磁畴观测报告、表面磁滞回线
       en: Magnetic domain observation report and surface hysteresis loop
     fee: 300
+    details:
+      zh: /nanomoke3.html
+      en: /nanomoke3-en.html
     calendar: /calendar_nanomoke.html
   - id: vibrometer
     summary:

@@ -12,33 +12,17 @@
       {% if language == 'en' %}{% assign booking_url = booking_url | replace: '.html', '-en.html' %}{% endif %}
       <article class="instrument-entry" id="instrument-{{ instrument.id }}" aria-labelledby="name-{{ instrument.id }}">
         <div class="instrument-identity">
-          <h2 id="name-{{ instrument.id }}">{{ instrument.name[language] | escape }}</h2>
+          <h2 id="name-{{ instrument.id }}"><a href="{{ instrument.details[language] | relative_url }}">{{ instrument.name[language] | escape }}</a></h2>
           {% unless instrument.id == 'sps' %}<p>{{ instrument.origin[language] | escape }}</p>{% endunless %}
         </div>
         <div class="instrument-info">
           <p>{{ instrument.summary[language] | escape }}</p>
-          <details><summary>{% if instrument.components %}{% if language == 'zh' %}查看系统配置{% else %}System components{% endif %}{% elsif instrument.specs %}{% if language == 'zh' %}查看技术指标{% else %}Technical specifications{% endif %}{% else %}{% if language == 'zh' %}样品要求与测试结果{% else %}Samples and test results{% endif %}{% endif %}</summary>
-            {% if instrument.components %}
-            <ul>{% for component in instrument.components[language] %}<li>{{ component | escape }}</li>{% endfor %}</ul>
-            {% else %}
-            <dl>
-              {% if instrument.specs %}{% for spec in instrument.specs %}
-              <dt>{{ spec[language] | escape }}</dt><dd>{{ spec.value | escape }}</dd>
-              {% endfor %}{% else %}
-              <dt>{{ labels.sample | escape }}</dt><dd>{{ instrument.sample[language] | escape }}</dd>
-              <dt>{{ labels.materials | escape }}</dt><dd>{{ instrument.materials[language] | escape }}</dd>
-              <dt>{{ labels.deliverables | escape }}</dt><dd>{{ instrument.deliverables[language] | escape }}</dd>
-              {% endif %}
-            </dl>
-            {% endif %}
-          </details>
         </div>
         {% if instrument.fee %}{% assign fee_unit = instrument.fee_unit | default: 'per_sample' %}
         <span class="instrument-fee"><strong>{{ instrument.fee }}</strong> {{ labels[fee_unit] | escape }}</span>
         {% endif %}
         <div class="instrument-links">
-          <a class="instrument-book" href="{{ booking_url | relative_url }}" aria-label="{{ instrument.name[language] | escape }} · {{ labels.calendar | escape }}">{% if language == 'zh' %}预约设备{% else %}Book instrument{% endif %}</a>
-          {% if instrument.details %}<a class="instrument-more" href="{{ instrument.details[language] | relative_url }}">{% if language == 'zh' %}设备详情{% else %}Instrument details{% endif %}</a>{% endif %}
+          <a class="instrument-book" href="{{ booking_url | relative_url }}" aria-label="{% if language == 'zh' %}预约设备{% else %}Book instrument{% endif %} · {{ instrument.name[language] | escape }}">{% if language == 'zh' %}预约设备{% else %}Book instrument{% endif %}</a>
         </div>
       </article>
     {% endfor %}
