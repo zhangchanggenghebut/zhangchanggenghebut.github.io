@@ -6,6 +6,7 @@ labels:
     materials: 适用材料
     deliverables: 测试结果
     per_sample: 元 / 样品
+    per_hour: 元 / 小时
     calendar: 查看设备日历
   en:
     title: Testing Service
@@ -14,26 +15,55 @@ labels:
     materials: Materials
     deliverables: Test results
     per_sample: CNY / sample
+    per_hour: CNY / hour
     calendar: View instrument calendar
 instruments:
-  - id: rotating
+  - id: weak-field
     name:
-      zh: 旋转磁化测量仪
-      en: Rotating magnetization tester
+      zh: 微弱磁场测量系统
+      en: Ultra-Weak Magnetic Field Sensing System
     origin:
-      zh: 河北工业大学自制，中国
-      en: Built at Hebei University of Technology, China
-    sample:
-      zh: 单片方形试样，22 × 22 mm
-      en: Single square sheet, 22 × 22 mm
-    materials:
-      zh: 硅钢片、纳米晶及非晶软磁材料、软磁复合材料（SMC）
-      en: Silicon steel, nanocrystalline and amorphous soft magnetic materials, and soft magnetic composites (SMCs)
-    deliverables:
-      zh: B–H 磁滞回线报告、磁损耗报告
-      en: B–H hysteresis loop and magnetic loss reports
-    fee: 200
-    calendar: /calendar_rm.html
+      zh: 整套系统预约
+      en: Book the complete system
+    components:
+      zh:
+        - 苏黎世仪器锁相放大器（两台）
+        - Keithley 6221 交流／直流电流源
+        - 高性能磁屏蔽筒
+        - 多种规格的螺线管和赫姆霍兹线圈
+        - 高精度采样电阻
+        - 多种高精度信号源
+      en:
+        - Two Zurich Instruments lock-in amplifiers
+        - Keithley 6221 AC/DC current source
+        - High-performance cylindrical magnetic shield
+        - Solenoids and Helmholtz coils in multiple sizes
+        - Precision current-sense resistors
+        - A range of high-precision signal sources
+    details:
+      zh: /ultra-weak-magnetic-field-sensing.html
+      en: /ultra-weak-magnetic-field-sensing-en.html
+    calendar: /calendar_weak_field.html
+  - id: sps
+    name:
+      zh: 等离子火花烧结（SPS）装置
+      en: Spark Plasma Sintering (SPS) System
+    origin:
+      zh: 用于制备软磁复合材料
+      en: For preparing soft magnetic composites
+    specs:
+      - zh: 烧结压力
+        en: Sintering pressure
+        value: ">200 MPa"
+      - zh: 升温速率
+        en: Heating rate
+        value: ">100 °C/min"
+    fee: 50
+    fee_unit: per_hour
+    details:
+      zh: /sps.html
+      en: /sps-en.html
+    calendar: /calendar_sps.html
   - id: evico
     name:
       zh: 磁光克尔显微镜
@@ -52,6 +82,24 @@ instruments:
       en: Magnetic domain observation report
     fee: 300
     calendar: /calendar.html
+  - id: rotating
+    name:
+      zh: 旋转磁化测量仪
+      en: Rotating magnetization tester
+    origin:
+      zh: 河北工业大学自制，中国
+      en: Built at Hebei University of Technology, China
+    sample:
+      zh: 单片方形试样，22 × 22 mm
+      en: Single square sheet, 22 × 22 mm
+    materials:
+      zh: 硅钢片、纳米晶及非晶软磁材料、软磁复合材料（SMC）
+      en: Silicon steel, nanocrystalline and amorphous soft magnetic materials, and soft magnetic composites (SMCs)
+    deliverables:
+      zh: B–H 磁滞回线报告、磁损耗报告
+      en: B–H hysteresis loop and magnetic loss reports
+    fee: 200
+    calendar: /calendar_rm.html
   - id: nanomoke
     name:
       zh: 激光磁光克尔显微镜
@@ -91,32 +139,6 @@ instruments:
       zh: /laser-vibrometer.html
       en: /laser-vibrometer-en.html
     calendar: /calendar_vibrometer.html
-  - id: weak-field
-    name:
-      zh: 微弱磁场测量系统
-      en: Ultra-Weak Magnetic Field Sensing System
-    origin:
-      zh: 整套系统预约
-      en: Book the complete system
-    components:
-      zh:
-        - 苏黎世仪器锁相放大器（两台）
-        - Keithley 6221 交流／直流电流源
-        - 高性能磁屏蔽筒
-        - 多种规格的螺线管和赫姆霍兹线圈
-        - 高精度采样电阻
-        - 多种高精度信号源
-      en:
-        - Two Zurich Instruments lock-in amplifiers
-        - Keithley 6221 AC/DC current source
-        - High-performance cylindrical magnetic shield
-        - Solenoids and Helmholtz coils in multiple sizes
-        - Precision current-sense resistors
-        - A range of high-precision signal sources
-    details:
-      zh: /ultra-weak-magnetic-field-sensing.html
-      en: /ultra-weak-magnetic-field-sensing-en.html
-    calendar: /calendar_weak_field.html
   - id: ppms
     name:
       zh: 综合物性测试系统（PPMS）

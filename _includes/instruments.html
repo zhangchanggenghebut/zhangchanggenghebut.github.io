@@ -30,7 +30,8 @@
           <a href="{{ instrument.details[language] | relative_url }}">{% if language == 'zh' %}设备详情{% else %}Instrument details{% endif %}</a>
           {% endif %}
           {% if instrument.fee %}
-          <p class="testing-price"><strong>{{ instrument.fee }}</strong> {{ labels.per_sample | escape }}</p>
+          {% assign fee_unit = instrument.fee_unit | default: 'per_sample' %}
+          <p class="testing-price"><strong>{{ instrument.fee }}</strong> {{ labels[fee_unit] | escape }}</p>
           {% endif %}
           {% assign booking_url = instrument.calendar %}
           {% if language == 'en' %}{% assign booking_url = booking_url | replace: '.html', '-en.html' %}{% endif %}

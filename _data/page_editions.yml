@@ -91,3 +91,5 @@ equipment_weak_field: {en: /calendar_weak_field-en, zh: /calendar_weak_field}
 ultra_weak_field_system: {en: /ultra-weak-magnetic-field-sensing-en, zh: /ultra-weak-magnetic-field-sensing}
 equipment_ppms: {en: /calendar_ppms-en, zh: /calendar_ppms}
 ppms_system: {en: /ppms-en, zh: /ppms}
+sps_system: {en: /sps-en, zh: /sps}
+equipment_sps: {en: /calendar_sps-en, zh: /calendar_sps}
