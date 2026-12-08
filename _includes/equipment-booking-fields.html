@@ -2,7 +2,7 @@
 <label>{{ bookingLabels.date }}<input type="date" name="day" required></label>
 <label>{{ bookingLabels.start }}<input type="time" name="start" required></label>
 <label>{{ bookingLabels.end }}<input type="time" name="end" required></label>
-<label>{{ bookingLabels.owner }}<input name="owner" required maxlength="80" autocomplete="name"></label>
-<label>{{ bookingLabels.purpose }}<input name="title" required maxlength="120"></label>
+<label>{{ bookingLabels.owner }} <small>{{ bookingLabels.ownerHint }}</small><input name="owner" required maxlength="80" autocomplete="name"></label>
+<label>{{ bookingLabels.phone }}<input name="phone" type="tel" autocomplete="tel" maxlength="40" required></label>
 <label>{{ bookingLabels.location }}<input name="location" maxlength="120"></label>
 <label>{{ bookingLabels.notes }}<textarea name="notes" maxlength="1000"></textarea></label>

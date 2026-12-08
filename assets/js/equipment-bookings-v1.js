@@ -19,7 +19,8 @@ function note(msg,err=false,inside=false){
 const englishErrors={
   "尝试过于频繁，请在 15 分钟后重试。": "Too many attempts. Try again in 15 minutes.",
   "预约信息格式有误。": "Check the booking details.",
-  "请填写姓名、用途、日期和有效的起止时间。": "Enter a name, purpose, date and valid start and end times.",
+  "请填写姓名、日期和有效的起止时间。": "Enter a name, date and valid start and end times.",
+  "请填写有效的电话号码，可包含国际区号。": "Enter a valid phone number. International dialing codes are accepted.",
   "请选择设备和月份。": "Select a device and month.",
   "请求来源无效。": "The request origin is invalid.",
   "内容过长。": "The input is too long.",
@@ -59,7 +60,7 @@ function openBooking(row,asAdmin){
  el('dialog-title').textContent=names[row.device]+' · '+row.day+' '+row.start+'–'+row.end;dialog.showModal();
  if(asAdmin)showDetails(row);
 }
-function showDetails(row){selected=row;for(const k of ['day','start','end','title','owner','location','notes'])edit.elements[k].value=row[k];el('unlock').hidden=true;edit.hidden=false}
+function showDetails(row){selected=row;for(const k of ['day','start','end','phone','owner','location','notes'])edit.elements[k].value=row[k]??'';edit.elements.phone.required=Boolean(row.phone);el('unlock').hidden=true;edit.hidden=false}
 el('close').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{token='';selected=null;edit.reset();el('unlock').reset()});
 function renderSlots(){
@@ -101,7 +102,7 @@ async function adminPanel(){
  if(admin!==session||period!==month.value)return;
  const box=el('management');box.replaceChildren(node('h3',tr("全部设备预约 · ","All equipment bookings · ")+period),button(tr("退出管理","Sign out"),logout));el('admin-login').hidden=true;
  if(!r.items.length)box.append(node('p',tr("本月暂无预约。","No bookings this month.")));
- for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+' · '+row.title,button(tr("管理","Manage"),()=>openBooking(row,true))));
+ for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+(row.phone?' · '+row.phone:''),button(tr("管理","Manage"),()=>openBooking(row,true))));
 }
 async function refresh(){
  const seq=++generation;
