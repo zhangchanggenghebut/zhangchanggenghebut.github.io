@@ -6,7 +6,7 @@ const el=id=>document.getElementById('bk-'+id);
 const device=root.dataset.device;
 const english=root.dataset.language==='en';
 const tr=(zh,en)=>english?en:zh;
-const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3',vibrometer:tr('激光测振仪','Laser vibrometer'),'weak-field':tr('微弱磁场测量系统','Ultra-Weak Magnetic Field Sensing System')};
+const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3',vibrometer:tr('激光测振仪','Laser vibrometer'),ppms:'PPMS DynaCool','weak-field':tr('微弱磁场测量系统','Ultra-Weak Magnetic Field Sensing System')};
 const base='https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings';
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');
@@ -65,26 +65,51 @@ el('close').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{token='';selected=null;edit.reset();el('unlock').reset()});
 function renderSlots(){
  const list=el('slots');list.replaceChildren();
- if(dayFilter)list.append(button(tr("显示整月","Show full month"),()=>{dayFilter='';renderSlots()}));
+ if(dayFilter)list.append(button(tr("显示整月","Show full month"),()=>{dayFilter='';calendar();renderSlots()}));
  const visible=slots.filter(x=>!dayFilter||x.day===dayFilter);
  if(!visible.length)list.append(node('p',dayFilter?tr("该日暂无预约。","No bookings on this date."):tr("本月暂无预约。","No bookings this month.")));
  for(const r of visible)list.append(line(r.day+'　'+r.start+'–'+r.end+'　'+r.owner,button(tr("管理我的预约","Manage my booking"),()=>openBooking(r,false))));
+}
+function markSelectedDay(date){
+ for(const cell of el('calendar').querySelectorAll('button[data-date]')){
+  cell.setAttribute('aria-pressed',String(cell.dataset.date===date));
+ }
 }
 function calendar(){
  const grid=el('calendar');
  grid.replaceChildren();
  const weekdays=english?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:Array.from('一二三四五六日');
- for(const label of weekdays)grid.append(node('span',label));
+ for(const label of weekdays){
+  const heading=node('span',label);
+  heading.className='bk-weekday';
+  grid.append(heading);
+ }
  const [year,m]=month.value.split('-').map(Number);
  const count=new Date(year,m,0).getDate();
- for(let i=0;i<(new Date(year,m-1,1).getDay()+6)%7;i++)grid.append(node('span',''));
+ const leading=(new Date(year,m-1,1).getDay()+6)%7;
+ function pad(){
+  const blank=node('span','');
+  blank.className='bk-outside';
+  blank.setAttribute('aria-hidden','true');
+  grid.append(blank);
+ }
+ for(let i=0;i<leading;i++)pad();
  for(let i=1;i<=count;i++){
   const date=month.value+'-'+String(i).padStart(2,'0');
-  const day=button('',()=>{dayFilter=date;entry.elements.day.value=date;renderSlots()});
+  const day=button('',()=>{dayFilter=date;entry.elements.day.value=date;markSelectedDay(date);renderSlots()});
+  day.dataset.date=date;
+  day.setAttribute('aria-pressed',String(date===dayFilter));
   const number=node('span',String(i));number.className='bk-day';day.append(number);
   const accessible=[date];
   if(date===today)day.setAttribute('aria-current','date');
-  for(const slot of slots.filter(row=>row.day===date)){
+  const bookings=slots.filter(row=>row.day===date);
+  if(bookings.length){
+   const count=node('span',String(bookings.length));
+   count.className='bk-count';
+   count.setAttribute('aria-hidden','true');
+   day.append(count);
+  }
+  for(const slot of bookings){
    const time=slot.start+'–'+slot.end;
    const event=node('span','');event.className='bk-event';
    const hours=node('span',time);hours.className='bk-time';
@@ -95,6 +120,7 @@ function calendar(){
   day.setAttribute('aria-label',accessible.join(', '));
   grid.append(day);
  }
+ for(let i=0;i<(7-(leading+count)%7)%7;i++)pad();
 }
 async function adminPanel(){
  const session=admin,period=month.value;if(!session)return;
@@ -109,6 +135,15 @@ async function refresh(){
  try{const r=await api(null,{month:month.value,device});if(seq!==generation)return;slots=r.items;calendar();renderSlots();el('export').disabled=false;await adminPanel()}
  catch(e){if(seq===generation){el('calendar').replaceChildren();el('slots').replaceChildren();el('export').disabled=true;note(tr("读取失败，请刷新重试。","Could not load bookings. Please refresh. ")+e.message,true)}}
 }
+function changeMonth(offset){
+ const [year,m]=month.value.split('-').map(Number);
+ const date=new Date(year,m-1+offset,1);
+ month.value=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0');
+ month.onchange();
+}
+el('prev').onclick=()=>changeMonth(-1);
+el('next').onclick=()=>changeMonth(1);
+el('this-month').onclick=()=>{month.value=today.slice(0,7);month.onchange()};
 month.onchange=()=>{if(!month.value)return;dayFilter='';note('');refresh()};
 submit(entry,async()=>{const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note(tr("预约已保存。请保管好你的 4 位预约码。","Booking saved. Keep your 4-digit booking code."));await refresh()});
 submit(el('login'),async()=>{const r=await api({action:'admin-login',pin:el('login').elements.pin.value});el('login').reset();admin=r.token;clearTimeout(expiry);expiry=setTimeout(logout,15*60*1000);await adminPanel();note(tr("已进入管理员模式。","Signed in as administrator."))});

@@ -1,0 +1,88 @@
+#mags-booking {
+  --bk-ink: #193747;
+  --bk-teal: #176759;
+  --bk-line: #d9e5e5;
+}
+#bk-status:empty { display: none; }
+.bk-planner {
+  overflow: hidden;
+  border: 1px solid #c9dada;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgb(23 57 61 / 7%);
+}
+.bk-toolbar, .bk-controls { display: flex; align-items: center; }
+.bk-toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .7rem 1rem;
+  padding: 1rem 1.15rem;
+  background: #f1f7f5;
+}
+#mags-booking .bk-toolbar h2 { color: var(--bk-ink); font: 650 1.3rem/1.25 system-ui,sans-serif; margin: 0 0 .2rem; padding: 0; border: none; }
+.bk-zone { color: #47635f; font-size: .82rem; }
+.bk-controls { flex-wrap: wrap; gap: .25rem; }
+#mags-booking .bk-controls button, #mags-booking .bk-controls input {
+  height: 2.35rem;
+  box-sizing: border-box;
+  border: 1px solid #c1d3cf;
+  border-radius: 7px;
+  background: white;
+  color: var(--bk-ink);
+  padding: 0 .5rem;
+  width: auto;
+  font: 600 .9rem/1.15 system-ui,sans-serif;
+}
+#mags-booking #bk-prev, #mags-booking #bk-next { min-width: 2.35rem; font-size: 1.4rem; }
+#mags-booking .bk-controls button:hover { background: #e4f1ed; }
+.bk-grid {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(6rem,1fr);
+  gap: 1px;
+  background: var(--bk-line);
+  border-top: 1px solid var(--bk-line);
+}
+.bk-weekday { padding: .42rem 0; text-align: center; color: #4d656b; background: #f7fafa; font-size: .8rem; font-weight: 650; }
+.bk-outside { background: #f3f6f6; }
+#mags-booking .bk-grid button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: .2rem;
+  min-width: 0;
+  padding: .35rem;
+  border: none;
+  border-radius: 0;
+  text-align: left;
+  color: var(--bk-ink);
+  background: #fff;
+  white-space: normal;
+}
+#mags-booking .bk-grid button:nth-child(7n),
+#mags-booking .bk-grid button:nth-child(7n - 1) { background: #f9fbfb; }
+#mags-booking .bk-grid button:hover { background: #edf5f2; }
+#mags-booking .bk-grid button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bk-teal); background: #eff8f4; }
+#mags-booking .bk-planner :focus-visible { outline: 3px solid #296bac; outline-offset: -3px; z-index: 1; }
+.bk-day { display: grid; place-items: center; align-self: flex-start; min-width: 1.65rem; height: 1.65rem; border-radius: 50%; font: 650 .95rem/1 system-ui,sans-serif; }
+[aria-current="date"] > .bk-day { color: white; background: var(--bk-teal); }
+.bk-event { display: block; min-width: 0; border-left: 3px solid #438674; border-radius: 4px; padding: .22rem .26rem; background: #e5f2eb; color: #163f35; }
+.bk-time { display: block; font: 650 clamp(10px,1vw,12px)/1.35 system-ui,sans-serif; font-variant-numeric: tabular-nums; }
+.bk-owner { display: block; overflow-wrap: anywhere; font-size: .83rem; line-height: 1.35; }
+.bk-count { display: none; }
+.bk-line > span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  #mags-booking { padding: .25rem; }
+  .bk-toolbar { padding: .75rem; }
+  .bk-grid { grid-auto-rows: minmax(3.7rem,1fr); }
+  #mags-booking .bk-grid button { align-items: center; gap: .08rem; padding: .2rem .05rem; }
+  .bk-day { align-self: center; }
+  .bk-event { display: none; }
+  .bk-count { display: inline-flex; align-items: center; gap: .23rem; padding: .1rem .36rem; border-radius: 1rem; color: #175240; background: #dfefe6; font: 650 .72rem/1.15 system-ui,sans-serif; }
+  .bk-count::before { content: ""; width: .32rem; height: .32rem; border-radius: 50%; background: #28765e; }
+  .bk-line { align-items: flex-start; }
+  .bk-line button { flex-shrink: 0; }
+}

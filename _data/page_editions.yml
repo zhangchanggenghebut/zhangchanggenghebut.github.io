@@ -89,3 +89,5 @@ equipment_vibrometer: {en: /calendar_vibrometer-en, zh: /calendar_vibrometer}
 laser_vibrometer: {en: /laser-vibrometer-en, zh: /laser-vibrometer}
 equipment_weak_field: {en: /calendar_weak_field-en, zh: /calendar_weak_field}
 ultra_weak_field_system: {en: /ultra-weak-magnetic-field-sensing-en, zh: /ultra-weak-magnetic-field-sensing}
+equipment_ppms: {en: /calendar_ppms-en, zh: /calendar_ppms}
+ppms_system: {en: /ppms-en, zh: /ppms}

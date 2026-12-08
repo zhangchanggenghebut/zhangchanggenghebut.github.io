@@ -117,3 +117,24 @@ instruments:
       zh: /ultra-weak-magnetic-field-sensing.html
       en: /ultra-weak-magnetic-field-sensing-en.html
     calendar: /calendar_weak_field.html
+  - id: ppms
+    name:
+      zh: 综合物性测试系统（PPMS）
+      en: Physical Property Measurement System (PPMS)
+    origin:
+      zh: Quantum Design DynaCool，美国
+      en: Quantum Design DynaCool, USA
+    specs:
+      - zh: 主机温区
+        en: Base system temperature range
+        value: 1.9–400 K
+      - zh: 纵向超导磁场
+        en: Longitudinal superconducting field
+        value: 14 T
+      - zh: 磁场扫描速率
+        en: Field sweep rate
+        value: 0.1–100 Oe/s
+    details:
+      zh: /ppms.html
+      en: /ppms-en.html
+    calendar: /calendar_ppms.html
