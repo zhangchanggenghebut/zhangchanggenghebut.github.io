@@ -12,7 +12,10 @@
           <p>{{ instrument.origin[language] | escape }}</p>
         </div>
         <dl>
-          {% if instrument.specs %}
+          {% if instrument.components %}
+          <dt>{% if language == 'zh' %}系统配置{% else %}System components{% endif %}</dt>
+          <dd><ul>{% for component in instrument.components[language] %}<li>{{ component | escape }}</li>{% endfor %}</ul></dd>
+          {% elsif instrument.specs %}
           {% for spec in instrument.specs %}
           <dt>{{ spec[language] | escape }}</dt><dd>{{ spec.value | escape }}</dd>
           {% endfor %}

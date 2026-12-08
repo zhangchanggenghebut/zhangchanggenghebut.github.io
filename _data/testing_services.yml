@@ -91,3 +91,29 @@ instruments:
       zh: /laser-vibrometer.html
       en: /laser-vibrometer-en.html
     calendar: /calendar_vibrometer.html
+  - id: weak-field
+    name:
+      zh: 微弱磁场测量系统
+      en: Ultra-Weak Magnetic Field Sensing System
+    origin:
+      zh: 整套系统预约
+      en: Book the complete system
+    components:
+      zh:
+        - 苏黎世仪器锁相放大器（两台）
+        - Keithley 6221 交流／直流电流源
+        - 高性能磁屏蔽筒
+        - 多种规格的螺线管和赫姆霍兹线圈
+        - 高精度采样电阻
+        - 多种高精度信号源
+      en:
+        - Two Zurich Instruments lock-in amplifiers
+        - Keithley 6221 AC/DC current source
+        - High-performance cylindrical magnetic shield
+        - Solenoids and Helmholtz coils in multiple sizes
+        - Precision current-sense resistors
+        - A range of high-precision signal sources
+    details:
+      zh: /ultra-weak-magnetic-field-sensing.html
+      en: /ultra-weak-magnetic-field-sensing-en.html
+    calendar: /calendar_weak_field.html
