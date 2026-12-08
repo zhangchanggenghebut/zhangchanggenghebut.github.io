@@ -48,9 +48,8 @@
   overflow-wrap: anywhere;
 }
 .testing-services .instrument-identity {
-  --photo-size: calc(1.4 * clamp(1.1rem, 1.4vw, 1.32rem) + 1.63rem);
   display: grid;
-  grid-template-columns: var(--photo-size) minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr);
   column-gap: .7rem;
   align-items: center;
   min-width: 0;
@@ -58,10 +57,9 @@
 }
 .instrument-photo {
   display: block;
-  width: var(--photo-size);
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
+  width: 48px;
+  height: 60px;
+  object-fit: cover;
   justify-self: center;
   border-radius: 3px;
 }
