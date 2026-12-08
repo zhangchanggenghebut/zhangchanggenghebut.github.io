@@ -13,7 +13,7 @@
       <article class="instrument-entry" id="instrument-{{ instrument.id }}" aria-labelledby="name-{{ instrument.id }}">
         <a class="instrument-identity" href="{{ instrument.details[language] | relative_url }}" aria-labelledby="name-{{ instrument.id }}">
           {% assign portrait = false %}{% if instrument.id == 'weak-field' or instrument.id == 'sps' %}{% assign portrait = true %}{% endif %}
-          <img class="instrument-photo" src="{{ '/assets/img/equipment/thumbnails/' | append: instrument.id | append: '.webp' | relative_url }}?v={% if portrait %}portrait{% else %}detail{% endif %}" width="{% if portrait %}38{% else %}48{% endif %}" height="48" alt="" decoding="async"{% if instrument.id == 'weak-field' or instrument.id == 'rotating' %} title="{% if language == 'zh' %}设备示意图{% else %}Instrument diagram{% endif %}"{% endif %}>
+          <img class="instrument-photo" src="{{ '/assets/img/equipment/thumbnails/' | append: instrument.id | append: '.webp' | relative_url }}?v={% if portrait %}portrait{% else %}detail{% endif %}" width="48" height="{% if portrait %}60{% else %}48{% endif %}" alt="" decoding="async"{% if instrument.id == 'weak-field' or instrument.id == 'rotating' %} title="{% if language == 'zh' %}设备示意图{% else %}Instrument diagram{% endif %}"{% endif %}>
           <div>
             <h2 id="name-{{ instrument.id }}">{{ instrument.name[language] | escape }}</h2>
             <p>{{ instrument.origin[language] | escape }}</p>

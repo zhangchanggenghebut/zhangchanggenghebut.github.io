@@ -58,9 +58,9 @@
 }
 .instrument-photo {
   display: block;
-  width: auto;
+  width: var(--photo-size);
   max-width: 100%;
-  height: var(--photo-size);
+  height: auto;
   object-fit: contain;
   justify-self: center;
   border-radius: 3px;
