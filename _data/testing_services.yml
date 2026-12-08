@@ -46,6 +46,8 @@ instruments:
     details:
       zh: /ultra-weak-magnetic-field-sensing.html
       en: /ultra-weak-magnetic-field-sensing-en.html
+    fee: 100
+    fee_unit: per_hour
     calendar: /calendar_weak_field.html
   - id: sps
     summary:
@@ -165,6 +167,8 @@ instruments:
     details:
       zh: /laser-vibrometer.html
       en: /laser-vibrometer-en.html
+    fee: 100
+    fee_unit: per_hour
     calendar: /calendar_vibrometer.html
   - id: ppms
     summary:
@@ -189,4 +193,6 @@ instruments:
     details:
       zh: /ppms.html
       en: /ppms-en.html
+    fee: 150
+    fee_unit: per_hour
     calendar: /calendar_ppms.html

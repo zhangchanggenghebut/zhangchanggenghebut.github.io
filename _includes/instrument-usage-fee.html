@@ -1,0 +1,6 @@
+{% assign instrument = site.data.testing_services.instruments | where: 'id', include.device | first %}
+{% if page.lang == 'en' %}
+<p><strong>Usage fee</strong> · {{ instrument.fee }} {{ site.data.testing_services.labels.en[instrument.fee_unit] }}</p>
+{% else %}
+<p><strong>使用费用</strong> · {{ instrument.fee }} {{ site.data.testing_services.labels.zh[instrument.fee_unit] }}</p>
+{% endif %}

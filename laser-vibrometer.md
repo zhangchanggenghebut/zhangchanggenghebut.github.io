@@ -6,6 +6,8 @@ title: "全场扫描式激光测振仪"
 
 **Polytec PSV QTec HV** 可非接触测量样品表面的振动。扫描头逐点测量沿激光束方向的振动速度，可用于比较表面不同位置的振动频谱，也可将振动形态显示为动画。
 
+{% include instrument-usage-fee.html device="vibrometer" %}
+
 [查看日历并预约激光测振仪](/calendar_vibrometer.html)
 
 <img src="{{ '/assets/img/equipment/laser-vibrometer.webp' | relative_url }}" width="788" height="723" alt="激光测振仪的三脚架扫描头与测量工作站" style="display:block;max-width:100%;height:auto">

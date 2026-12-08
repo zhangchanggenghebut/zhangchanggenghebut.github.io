@@ -6,6 +6,8 @@ title: "综合物性测试系统（PPMS）"
 
 **Quantum Design PPMS DynaCool** 将连续变温样品环境与纵向超导磁体结合，可在不同温度和磁场下测量材料物性。主机温区为 **1.9–400 K**，最高磁场为 **14 T**。
 
+{% include instrument-usage-fee.html device="ppms" %}
+
 [查看日历并预约 PPMS](/calendar_ppms.html)
 
 | 主机参数 | 指标 |

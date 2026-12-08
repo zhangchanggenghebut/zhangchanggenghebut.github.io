@@ -6,6 +6,8 @@ title: "Physical Property Measurement System (PPMS)"
 
 The **Quantum Design PPMS DynaCool** combines a variable-temperature sample environment with a longitudinal superconducting magnet. The base system covers **1.9–400 K** with a maximum field of **14 T**.
 
+{% include instrument-usage-fee.html device="ppms" %}
+
 [View availability and book the PPMS](/calendar_ppms-en.html)
 
 | Base system specification | Value |

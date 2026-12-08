@@ -6,6 +6,8 @@ title: "Scanning laser Doppler vibrometer"
 
 The **Polytec PSV QTec HV** measures surface vibration without contact. The scanning head measures velocity along the laser beam at successive points on the specimen. These measurements can be used to compare vibration spectra across the surface or animate vibration patterns.
 
+{% include instrument-usage-fee.html device="vibrometer" %}
+
 [View the calendar and book the vibrometer](/calendar_vibrometer-en.html)
 
 <img src="{{ '/assets/img/equipment/laser-vibrometer.webp' | relative_url }}" width="788" height="723" alt="Scanning laser vibrometer with tripod-mounted scanning head and measurement workstation" style="display:block;max-width:100%;height:auto">
