@@ -58,8 +58,11 @@
 }
 .instrument-photo {
   display: block;
-  width: var(--photo-size);
+  width: auto;
+  max-width: 100%;
   height: var(--photo-size);
+  object-fit: contain;
+  justify-self: center;
   border-radius: 3px;
 }
 .instrument-identity h2 {
