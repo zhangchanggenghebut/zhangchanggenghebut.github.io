@@ -30,7 +30,7 @@
 .testing-intro a { text-decoration: underline; text-decoration-color: #a4afb5; overflow-wrap: anywhere; }
 .instrument-entry {
   display: grid;
-  grid-template-columns: minmax(0,1.12fr) minmax(0,1.06fr) 7.75rem max-content;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.18fr) 7.75rem max-content;
   align-items: center;
   column-gap: clamp(.9rem, 2vw, 1.75rem);
   row-gap: .45rem;
@@ -39,37 +39,21 @@
   border-bottom: 1px solid var(--rule);
   background: #fff;
 }
-.instrument-identity {
-  --name-size: clamp(1.1rem, 1.4vw, 1.32rem);
-  min-width: 0;
-}
 .instrument-entry h2 {
   margin: 0;
-  font-size: var(--name-size);
+  font-size: clamp(1.1rem, 1.4vw, 1.32rem);
   font-weight: 650;
   line-height: 1.4;
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.testing-services .instrument-name {
-  display: inline;
-  text-decoration: none;
-  color: var(--ink);
-}
-.instrument-name .instrument-icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -.12em;
-  border-radius: 2px;
-  display: inline-block;
-}
-.instrument-name span {
+.instrument-identity h2 a {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: #b5bec3;
   text-decoration-thickness: 1px;
 }
-.instrument-name:hover span, .instrument-name:focus-visible span,
+.instrument-identity h2 a:hover, .instrument-identity h2 a:focus-visible,
 .testing-intro a:hover { color: var(--link); text-decoration-color: currentColor; }
 .instrument-identity p { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .instrument-info p { margin: 0; color: #43515a; line-height: 1.65; text-wrap: pretty; overflow-wrap: anywhere; }

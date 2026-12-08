@@ -27,7 +27,7 @@ instruments:
       en: Ultra-Weak Magnetic Field Sensing System
     origin:
       zh: 河北工业大学自研设备
-      en: Developed at HEBUT
+      en: Developed at Hebei University of Technology
     components:
       zh:
         - 苏黎世仪器锁相放大器（两台）
@@ -58,7 +58,7 @@ instruments:
       en: Spark Plasma Sintering (SPS) System
     origin:
       zh: 河北工业大学自研设备
-      en: Developed at HEBUT
+      en: Developed at Hebei University of Technology
     specs:
       - zh: 烧结压力
         en: Sintering pressure
