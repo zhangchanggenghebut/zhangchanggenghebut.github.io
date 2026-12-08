@@ -47,13 +47,28 @@
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.instrument-identity h2 a {
+.testing-services .instrument-identity {
+  --photo-size: calc(1.4 * clamp(1.1rem, 1.4vw, 1.32rem) + 1.63rem);
+  display: grid;
+  grid-template-columns: var(--photo-size) minmax(0, 1fr);
+  column-gap: .7rem;
+  align-items: center;
+  min-width: 0;
+  text-decoration: none;
+}
+.instrument-photo {
+  display: block;
+  width: var(--photo-size);
+  height: var(--photo-size);
+  border-radius: 3px;
+}
+.instrument-identity h2 {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: #b5bec3;
   text-decoration-thickness: 1px;
 }
-.instrument-identity h2 a:hover, .instrument-identity h2 a:focus-visible,
+.instrument-identity:hover h2, .instrument-identity:focus-visible h2,
 .testing-intro a:hover { color: var(--link); text-decoration-color: currentColor; }
 .instrument-identity p { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .instrument-info p { margin: 0; color: #43515a; line-height: 1.65; text-wrap: pretty; overflow-wrap: anywhere; }
