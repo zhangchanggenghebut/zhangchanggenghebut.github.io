@@ -30,7 +30,7 @@
 .testing-intro a { text-decoration: underline; text-decoration-color: #a4afb5; overflow-wrap: anywhere; }
 .instrument-entry {
   display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1.18fr) 7.75rem max-content;
+  grid-template-columns: minmax(0,1.12fr) minmax(0,1.06fr) 7.75rem max-content;
   align-items: center;
   column-gap: clamp(.9rem, 2vw, 1.75rem);
   row-gap: .45rem;
@@ -52,20 +52,16 @@
   overflow-wrap: anywhere;
 }
 .testing-services .instrument-name {
-  display: inline-grid;
-  grid-template-columns: 1em minmax(0, 1fr);
-  gap: .32em;
-  align-items: start;
-  max-width: 100%;
+  display: inline;
   text-decoration: none;
   color: var(--ink);
 }
 .instrument-name .instrument-icon {
   width: 1em;
   height: 1em;
-  margin-top: .2em;
+  vertical-align: -.12em;
   border-radius: 2px;
-  display: block;
+  display: inline-block;
 }
 .instrument-name span {
   color: var(--ink);
@@ -75,7 +71,7 @@
 }
 .instrument-name:hover span, .instrument-name:focus-visible span,
 .testing-intro a:hover { color: var(--link); text-decoration-color: currentColor; }
-.instrument-identity p { margin: .25rem 0 0; padding-inline-start: calc(1.32 * var(--name-size)); color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.instrument-identity p { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .instrument-info p { margin: 0; color: #43515a; line-height: 1.65; text-wrap: pretty; overflow-wrap: anywhere; }
 .instrument-fee {
   grid-column: 3;
