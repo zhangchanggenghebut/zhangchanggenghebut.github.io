@@ -1,5 +1,12 @@
 # Publication or issue dates use YYYY, YYYY-MM, or YYYY-MM-DD at the available precision.
 # Original publication language defaults to English. News headlines are localized separately.
+- news: 10.1109/LMAG.2026.3761037
+  published: '2026-12-09'
+  authors: Xiaotong Wang, Changgeng Zhang*, Yongjian Li, Hao Zhang, Qingxin Yang, Minxia Shi
+  venue: IEEE Magnetics Letters (2026), Early Access
+  note: Accepted author manuscript
+  note_zh: 作者录用稿，尚待正式校样
+  pdf: /assets/papers/2026/square-wave-magnetostriction-in-nanocrystalline-alloys.pdf
 - news: 10.1016/j.asoc.2026.116305
   published: 2026-11
   authors: Hao Zhang, Qingxin Yang, Yifan Chen, Yongjian Li, Changgeng Zhang

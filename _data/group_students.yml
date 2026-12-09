@@ -194,6 +194,7 @@ people:
       zh: 高频变压器用纳米晶合金叠片的磁致伸缩测量与仿真
       en: Measurement and simulation of magnetostriction in nanocrystalline laminations for high-frequency transformers
     publications:
+    - 10.1109/LMAG.2026.3761037
     - 10.1587/elex.23.20260119
   raja-saqib-arshad:
     name:
@@ -549,6 +550,13 @@ people:
       zh: 磁电复合材料中磁性组分的模拟
       en: Modeling magnetic materials in magnetoelectric composites
 news:
+  10.1109/LMAG.2026.3761037:
+    title:
+      en: An Energetic Model of Nanocrystalline Alloys Incorporating Domain-Wall Fractal Morphology for Transient Magnetostrictive Spikes under Square-Wave Excitation
+      zh: 考虑畴壁分形形貌的纳米晶合金能量模型：方波激励下的瞬态磁致伸缩尖峰
+    path:
+      en: /2026/12/09/square-wave-magnetostriction-in-nanocrystalline-alloys
+      zh: /zh/news/square-wave-magnetostriction-in-nanocrystalline-alloys/
   10.1016/j.asoc.2026.116305:
     title:
       en: ConvLSTM-based modeling of magnetic domain evolution in electric motor core materials
