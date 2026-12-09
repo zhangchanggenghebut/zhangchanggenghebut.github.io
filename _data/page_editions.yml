@@ -96,3 +96,7 @@ equipment_sps: {en: /calendar_sps-en, zh: /calendar_sps}
 evico_details: {en: /evico-kerr-microscope-en, zh: /evico-kerr-microscope}
 rotating_details: {en: /rotating-magnetization-tester-en, zh: /rotating-magnetization-tester}
 nanomoke_details: {en: /nanomoke3-en, zh: /nanomoke3}
+
+doctoral_pre_defences_meng_shahbaz:
+  en: /2026/12/09/doctoral-pre-defences-meng-shahbaz
+  zh: /zh/news/doctoral-pre-defences-meng-shahbaz/
