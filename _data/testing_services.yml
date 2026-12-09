@@ -1,6 +1,6 @@
 labels:
   zh:
-    title: 磁性材料测试与磁场感知
+    title: 磁性材料测试服务
     contact: 咨询设备测试或可用时段，请联系
     sample: 样品形状与尺寸
     materials: 适用材料
@@ -9,7 +9,7 @@ labels:
     per_hour: 元 / 小时
     calendar: 查看设备日历
   en:
-    title: Magnetic Materials Testing and Magnetic Field Sensing
+    title: Magnetic Materials Testing Services
     contact: For instrument testing and availability, email
     sample: Sample geometry
     materials: Materials
