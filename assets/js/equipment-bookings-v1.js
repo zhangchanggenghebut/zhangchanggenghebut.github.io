@@ -9,7 +9,17 @@ const tr=(zh,en)=>english?en:zh;
 const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3',vibrometer:tr('激光测振仪','Laser vibrometer'),sps:tr('等离子火花烧结（SPS）装置','Spark Plasma Sintering (SPS) System'),ppms:'PPMS DynaCool','weak-field':tr('微弱磁场测量系统','Ultra-Weak Magnetic Field Sensing System')};
 const base=root.dataset.bookingApi;
 const mainland=root.dataset.provider==='cloudbase';
+const outlook=root.dataset.provider==='outlook';
+const liveCalendar=mainland||outlook;
 const cloud=mainland?createCloudBookingClient():null;
+const outlookEndpoint=outlook ? bookingEndpoint(base) : null;
+function bookingEndpoint(value){
+ try{
+  const url=new URL(value);
+  if(url.protocol==='https:' && !url.username && !url.password && !url.search && !url.hash)return url.href;
+ }catch{}
+ return null;
+}
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');
 let slots=[],selected=null,token='',admin='',expiry=0,dayFilter='';
@@ -109,6 +119,14 @@ async function api(data){
   let status,body;
   if(mainland){
    ({status,body}=await cloud(data,controller.signal));
+  }else if(outlook){
+   if(!outlookEndpoint){
+    const error=Error(tr('预约服务尚未配置，可通过邮件申请。','The booking service is not configured. You can request a booking by email.'));
+    error.beforeSubmit=true;
+    throw error;
+   }
+   const resp=await fetch(outlookEndpoint,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+   status=resp.status;body=await resp.json();
   }else{
    const resp=await fetch(base,{method:'POST',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
    status=resp.status;body=await resp.json();
@@ -270,7 +288,7 @@ async function adminPanel(){
  if(!r.items.length)box.append(node('p',tr("本月暂无预约。","No bookings this month.")));
  for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+(row.phone?' · '+row.phone:''),button(tr("管理","Manage"),()=>openBooking(row,true))));
 }
-const refreshInterval=mainland?30000:5*60*1000;
+const refreshInterval=liveCalendar?30000:5*60*1000;
 const staleAfter=12*60*60*1000;
 const dayPattern=/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 const monthPattern=/^\d{4}-(?:0[1-9]|1[0-2])$/;
@@ -301,7 +319,9 @@ function validateSnapshot(data){
 
 // A confirmed write may arrive before GitHub Pages publishes it. Keep only the
 // fields shown on the public calendar, one entry per slot across both languages.
-const changePrefix='mags-booking:confirmed:v1:'+(mainland?root.dataset.cloudEnv+':':'');
+const changePrefix=outlook
+ ? 'mags-booking:outlook:'+outlookEndpoint+':'
+ : 'mags-booking:confirmed:v1:'+(mainland?root.dataset.cloudEnv+':':'');
 const recentChanges=new Map();
 const retention=24*60*60*1000;
 const refreshDelays=[10000,15000,30000,60000,120000,300000];
@@ -392,12 +412,13 @@ function renderSnapshot(){
  slots=[];
  if(!snapshot){
   availability=failed?'unavailable':'loading';
-  status.textContent=failed
-   ?tr('日历暂时无法读取，所选月份的可用性未知。','The calendar is unavailable. Availability for this month is unknown.')
+  status.textContent=outlook&&!outlookEndpoint
+   ?tr('预约服务尚未配置，可通过邮件申请。','The booking service is not configured. You can request a booking by email.')
+   :failed?tr('日历暂时无法读取，所选月份的可用性未知。','The calendar is unavailable. Availability for this month is unknown.')
    :tr('正在读取已公布的预约时段……','Loading published bookings…');
  }else{
   const timestamp=new Intl.DateTimeFormat(english?'en-GB':'zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(snapshot.updatedAt));
-  let message=mainland?tr('日历读取于 '+timestamp+'（北京时间），打开页面时每 30 秒更新。','Calendar checked '+timestamp+' (Beijing time). Refreshes every 30 seconds while the page is visible.'):tr('日历公布于 '+timestamp+'（北京时间），计划每 5 分钟检查变动，发布时间可能延后。','Calendar published '+timestamp+' (Beijing time). Checks are scheduled every 5 minutes. Publication can take longer.');
+  let message=liveCalendar?tr('日历读取于 '+timestamp+'（北京时间），打开页面时每 30 秒更新。','Calendar checked '+timestamp+' (Beijing time). Refreshes every 30 seconds while the page is visible.'):tr('日历公布于 '+timestamp+'（北京时间），计划每 5 分钟检查变动，发布时间可能延后。','Calendar published '+timestamp+' (Beijing time). Checks are scheduled every 5 minutes. Publication can take longer.');
   if(period<snapshot.firstMonth||period>snapshot.lastMonth){
    availability='outside';
    message+=' '+tr('所选月份超出公布范围（'+snapshot.firstMonth+' 至 '+snapshot.lastMonth+'），可用性未知。','The selected month is outside the published range ('+snapshot.firstMonth+' to '+snapshot.lastMonth+'). Availability is unknown.');
@@ -435,7 +456,7 @@ function loadLiveMonth(){
 }
 // Each visitor reads one public file from this site. Switching months filters it in memory.
 function loadSnapshot(afterWrite=false){
- if(mainland)return loadLiveMonth();
+ if(liveCalendar)return loadLiveMonth();
  if(loading)return loading;
  lastAttempt=Date.now();
  const controller=new AbortController();
@@ -479,8 +500,8 @@ el('this-month').onclick=()=>{month.value=today.slice(0,7);month.onchange()};
 month.onchange=()=>{
  if(!month.value)return;
  rememberMonth();dayFilter='';note('');
- if(mainland&&snapshot?.firstMonth!==month.value){snapshot=null;failed=false}
- refresh(mainland||!snapshot);
+ if(liveCalendar&&snapshot?.firstMonth!==month.value){snapshot=null;failed=false}
+ refresh(liveCalendar||!snapshot);
 };
 function confirmChange(action,before,after,result){
  const row=after||before;
@@ -488,8 +509,8 @@ function confirmChange(action,before,after,result){
  if(row.device===device){
   month.value=row.day.slice(0,7);rememberMonth();dayFilter=row.day;
  }
- if(mainland&&snapshot?.firstMonth!==month.value){snapshot=null;failed=false}
- refresh(mainland);
+ if(liveCalendar&&snapshot?.firstMonth!==month.value){snapshot=null;failed=false}
+ refresh(liveCalendar);
  const titles={create:tr('预约成功','Booking confirmed'),edit:tr('预约修改成功','Booking updated'),cancel:tr('预约已取消','Booking cancelled')};
  const detail=names[row.device]+' · '+row.day+' '+row.start+'–'+row.end;
  showReceipt(titles[action]+' · '+detail+tr('（北京时间）。',' (Beijing time).')+(action==='create'?tr(' 请保管好预约码。',' Keep your booking code.'):''));
@@ -533,7 +554,7 @@ el('export').onclick=()=>{const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//
  const stamp=(day,t)=>new Date(day+'T'+t+':00+08:00').toISOString().replace(/[:-]|\.\d{3}/g,'');
  for(const r of slots)ics.push('BEGIN:VEVENT','UID:'+device+'-'+r.day+'-'+r.start.replace(':','')+'-'+r.end.replace(':','')+'@mags','DTSTAMP:'+new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),'DTSTART:'+stamp(r.day,r.start),'DTEND:'+stamp(r.day,r.end),'SUMMARY:'+names[device]+tr(" 设备预约"," reservation"),'END:VEVENT');
  ics.push('END:VCALENDAR');const url=URL.createObjectURL(new Blob([ics.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));const a=node('a','');a.href=url;a.download=device+'-'+month.value+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-entry.querySelector('button[type="submit"]').disabled=false;
+entry.querySelector('button[type="submit"]').disabled=outlook&&!outlookEndpoint;
 refresh();
 scheduleCheck();
 })();
