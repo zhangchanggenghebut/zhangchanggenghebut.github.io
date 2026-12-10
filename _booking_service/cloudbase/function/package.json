@@ -1,0 +1,14 @@
+{
+  "name": "equipment-booking",
+  "version": "1.0.0",
+  "description": "HEBUT equipment reservations on Tencent CloudBase",
+  "main": "index.js",
+  "type": "commonjs",
+  "dependencies": {
+    "@cloudbase/node-sdk": "4.2.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
