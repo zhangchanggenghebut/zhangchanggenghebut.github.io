@@ -10,38 +10,18 @@ css: ["page.css"]
   {% assign provider = feishu %}
   {% assign using_feishu = true %}
 {% endif %}
-<div class="weak-booking" {% if using_feishu %}data-weak-guest-form data-lang="{% if en %}en{% else %}zh{% endif %}" data-start-question="开始时间（北京时间）" data-end-question="结束时间（北京时间）"{% endif %}>
-  <div class="weak-top" id="booking-form">
+<div class="weak-booking">
+  <div class="weak-top">
     <div class="weak-summary">
       <h1>{{ page.heading | default: page.title | escape }}</h1>
       {{ content }}
       {% if provider.form_url and provider.form_url != empty %}
-      <p><a data-original-form href="{{ provider.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open full booking form{% else %}全页填写预约{% endif %}</a></p>
+      <p><a href="{{ provider.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open full booking form{% else %}全页填写预约{% endif %}</a></p>
       {% endif %}
     </div>
-    {% if using_feishu %}
-    <form class="weak-times" data-slot-form hidden>
-      <h2 data-slot-heading>{% if en %}Book without signing in{% else %}免登录预约{% endif %}</h2>
-      <div class="weak-time-inputs">
-        <label for="weak-start">{% if en %}Start (Beijing time){% else %}开始时间（北京时间）{% endif %}
-          <input id="weak-start" name="start" type="datetime-local" step="60" required>
-        </label>
-        <label for="weak-end">{% if en %}End (Beijing time){% else %}结束时间（北京时间）{% endif %}
-          <input id="weak-end" name="end" type="datetime-local" step="60" required>
-        </label>
-      </div>
-      <button type="submit" data-confirm-slot>{% if en %}Continue to contact details{% else %}填写联系方式{% endif %}</button>
-      <button type="button" data-edit-slot hidden>{% if en %}Choose another slot{% else %}另选时段或再次预约{% endif %}</button>
-    </form>
-    {% endif %}
     {% if provider.form_url and provider.form_url != empty %}
-    <div id="booking-contacts" class="weak-form">
-      {% if using_feishu %}
-      <template data-contact-frame><iframe class="weak-form-frame" title="{% if en %}Book without signing in{% else %}免登录预约{% endif %}" referrerpolicy="no-referrer"></iframe></template>
-      <noscript><iframe class="weak-form-frame weak-full-form" title="{% if en %}Book without signing in{% else %}免登录预约{% endif %}" src="{{ provider.form_url | escape }}" referrerpolicy="no-referrer"></iframe></noscript>
-      {% else %}
-      <iframe class="weak-form-frame weak-full-form" title="{% if en %}Equipment booking form{% else %}设备预约表单{% endif %}" src="{{ provider.form_embed_url | default: provider.form_url | escape }}" referrerpolicy="no-referrer"></iframe>
-      {% endif %}
+    <div id="booking-form" class="weak-form">
+      <iframe class="weak-form-frame" title="{% if using_feishu %}{% if en %}Book without signing in{% else %}免登录预约{% endif %}{% elsif en %}Equipment booking form{% else %}设备预约表单{% endif %}" src="{{ provider.form_embed_url | default: provider.form_url | escape }}" referrerpolicy="no-referrer"></iframe>
     </div>
     {% endif %}
   </div>
@@ -68,20 +48,7 @@ css: ["page.css"]
     max-width: 1680px;
   }
   .weak-booking { container: weak-booking / inline-size; margin: 1.25rem 0 2rem; }
-  .weak-top { scroll-margin-top: 5rem; display: grid; grid-template-areas: "summary" "form"; gap: 1rem clamp(1rem, 2.4%, 2rem); align-items: start; }
-  .weak-top.is-enhanced { grid-template-areas: "summary" "times"; }
-  .weak-top.has-slot { grid-template-areas: "summary" "times" "form"; }
-  .weak-summary { grid-area: summary; }
-  .weak-times { grid-area: times; min-width: 0; margin: 0; }
-  .weak-times h2 { margin: 0 0 .7rem; font-size: 1.15rem; line-height: 1.3; font-weight: 600; }
-  .weak-booking [hidden] { display: none !important; }
-  .weak-time-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .7rem; }
-  .weak-times label { display: block; color: #344750; font-size: 1rem; }
-  .weak-times input[type="datetime-local"] { box-sizing: border-box; width: 100%; min-width: 0; height: 2.75rem; margin: .2rem 0 0; padding: .4rem .45rem; color: #203640; border: 1px solid #aab8bd; border-radius: .3rem; font: inherit; background: white; }
-  .weak-times input:read-only { background: #f4f7f8; }
-  .weak-times button { margin-top: .7rem; padding: .5rem .9rem; border: 1px solid #315766; border-radius: .3rem; background: #315766; color: white; font: inherit; cursor: pointer; }
-  .weak-times button[data-edit-slot] { color: #315766; background: white; }
-  .weak-times :focus-visible { outline: 2px solid #315766; outline-offset: 2px; }
+  .weak-top { display: grid; gap: 1rem clamp(1rem, 2.4%, 2rem); align-items: start; }
   .weak-summary h1 {
     margin: .25rem 0 1rem;
     font-size: clamp(1.9rem, 2.6vw, 2.7rem);
@@ -94,7 +61,7 @@ css: ["page.css"]
   .weak-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
   .weak-heading h2 { margin: 0; font-size: 1.4rem; line-height: 1.3; font-weight: 600; }
   .weak-form {
-    grid-area: form;
+    scroll-margin-top: 5rem;
     min-width: 0;
     overflow: hidden;
     border: 1px solid #d6dfe3;
@@ -102,22 +69,16 @@ css: ["page.css"]
     background: #fff;
   }
   .weak-booking iframe { display: block; box-sizing: border-box; width: 100%; }
-  .weak-form-frame { height: 456px; border: 0; }
-  .weak-full-form { height: 760px; }
+  .weak-form-frame { height: 660px; border: 0; }
   .weak-month { margin-top: 1.4rem; }
   .weak-month p { margin: .55rem 0 .85rem; }
   .weak-month-frame { height: max(980px, 94vh); border: 1px solid #d6dfe3; border-radius: .4rem; }
   @container weak-booking (min-width: 46rem) {
-    .weak-top { grid-template-columns: minmax(16rem, 31%) minmax(0, 1fr); grid-template-areas: "summary form"; }
-    .weak-top.is-enhanced { grid-template-areas: "summary times"; }
-    .weak-top.has-slot { grid-template-areas: "summary form" "times form"; grid-template-rows: auto 1fr; }
+    .weak-top { grid-template-columns: minmax(15rem, 28%) minmax(0, 1fr); }
   }
   @media (max-width: 600px) {
-    .weak-time-inputs { grid-template-columns: minmax(0, 1fr); }
     main > .container:has(.weak-booking) { width: calc(100% - 16px); }
-    .weak-form-frame { height: 496px; }
-    .weak-full-form { height: 800px; }
+    .weak-form-frame { height: 710px; }
     .weak-month-frame { height: max(850px, 96svh); }
   }
 </style>
-{% if using_feishu %}<script defer src="{{ '/assets/js/weak-field-slot.js' | relative_url }}"></script>{% endif %}
