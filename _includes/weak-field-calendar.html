@@ -1,0 +1,86 @@
+{% assign provider = site.data.weak_field_tencent %}
+{% assign feishu = site.data.weak_field_feishu %}
+{% assign using_feishu = false %}
+{% if feishu.view_url and feishu.view_url != empty and feishu.form_url and feishu.form_url != empty %}
+  {% assign provider = feishu %}
+  {% assign using_feishu = true %}
+{% endif %}
+{% if provider.view_url and provider.view_url != empty %}
+  {% assign en = false %}{% if page.lang == 'en' %}{% assign en = true %}{% endif %}
+  <div class="weak-booking">
+    <section aria-labelledby="booking-month">
+      <div class="weak-heading">
+        <h2 id="booking-month">{% if en %}Booking calendar{% else %}预约日历{% endif %}</h2>
+        <div class="weak-actions">
+          <a href="{{ provider.view_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open calendar in a new tab{% else %}单独打开日历{% endif %}</a>
+          {% if provider.form_url and provider.form_url != empty %}
+          <a class="weak-action" href="#booking-form">{% if using_feishu %}{% if en %}Book without signing in{% else %}免登录预约{% endif %}{% elsif en %}Book a time slot{% else %}填写预约{% endif %}</a>
+          {% endif %}
+        </div>
+      </div>
+      <p>{% if en %}Anyone can view the calendar. All times are Beijing time (UTC+8).{% else %}查看日历无需登录。所有时段均为北京时间。{% endif %}</p>
+      {% assign month_src = provider.embed_url %}
+      {% if using_feishu %}{% assign month_src = provider.embed_url | default: provider.view_url %}{% endif %}
+      {% if month_src and month_src != empty %}
+      <iframe class="weak-month-frame" title="{% if en %}Monthly equipment availability{% else %}微弱磁场测量系统月历{% endif %}" src="{{ month_src | escape }}" referrerpolicy="no-referrer" allowfullscreen></iframe>
+      {% endif %}
+    </section>
+
+    {% if provider.form_url and provider.form_url != empty %}
+    <section id="booking-form" aria-labelledby="booking-form-title">
+      <div class="weak-heading">
+        <h2 id="booking-form-title">{% if using_feishu %}{% if en %}Book without signing in{% else %}免登录预约{% endif %}{% elsif en %}Booking form{% else %}填写预约{% endif %}</h2>
+        <a href="{{ provider.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open form in a new tab{% else %}单独打开表单{% endif %}</a>
+      </div>
+      <p>{% if using_feishu %}{% if en %}Enter your name and select the time slot. Contact the administrator to change your booking after submission.{% else %}请填写姓名和预约时段。提交后如需改期或取消，请联系管理员。{% endif %}{% elsif en %}Sign in to Tencent Docs to submit. Enter your name and time slot in the public title, for example “Wang Ming 09:00–10:30”.{% else %}提交预约需登录腾讯文档。公开标题请写姓名和时段，例如“王明 09:00–10:30”。{% endif %}</p>
+      <iframe class="weak-form-frame" title="{% if en %}Equipment booking form{% else %}微弱磁场测量系统预约表单{% endif %}" src="{{ provider.form_embed_url | default: provider.form_url | escape }}" referrerpolicy="no-referrer"></iframe>
+    </section>
+    {% endif %}
+  </div>
+  <style>
+    main > .container:has(.weak-booking) {
+      width: calc(100% - clamp(24px, 4%, 80px));
+      max-width: 1680px;
+    }
+    .weak-booking { margin-top: 1.75rem; }
+    .weak-heading, .weak-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .6rem 1.25rem;
+    }
+    .weak-heading { justify-content: space-between; }
+    .weak-heading h2 { margin: 0; font-size: 1.5rem; line-height: 1.35; font-weight: 600; }
+    .weak-booking section > p { margin: .65rem 0 1rem; }
+    .weak-heading a { color: #315766; text-decoration: underline; text-underline-offset: .16em; }
+    .weak-heading .weak-action {
+      display: inline-block;
+      padding: .55rem .95rem;
+      color: #fff;
+      background: #315766;
+      border-radius: .35rem;
+      text-decoration: none;
+    }
+    .weak-action:is(:hover, :focus-visible) { background: #213f4b; }
+    .weak-booking iframe {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid #d6dfe3;
+      border-radius: .4rem;
+    }
+    .weak-month-frame { height: max(980px, 94vh); }
+    .weak-form-frame { height: 800px; }
+    #booking-form { margin-top: 2rem; scroll-margin-top: 5rem; }
+    main > .container:has(.weak-booking) > .row { margin-inline: 0; }
+    @media (max-width: 600px) {
+      main > .container:has(.weak-booking) { width: calc(100% - 16px); }
+      .weak-heading { row-gap: .5rem; }
+      .weak-actions { gap: .45rem .8rem; }
+      .weak-month-frame { height: max(850px, 96svh); }
+      .weak-form-frame { height: 850px; }
+    }
+  </style>
+{% else %}
+  <p>{% if page.lang == 'en' %}The booking calendar is temporarily unavailable.{% else %}预约日历暂时无法打开。{% endif %}</p>
+{% endif %}

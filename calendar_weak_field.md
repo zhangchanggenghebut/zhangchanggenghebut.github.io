@@ -7,4 +7,4 @@ title: "微弱磁场测量系统预约"
 
 {% include instrument-usage-fee.html device="weak-field" %}
 
-{% include weak-field-tencent-calendar.html %}
+{% include weak-field-calendar.html %}
