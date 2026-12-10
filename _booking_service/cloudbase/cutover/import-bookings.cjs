@@ -69,22 +69,23 @@ function sdkResult(result) {
   if (result.code) throw new MigrationError('CloudBase denied or failed a database operation.');
   return result;
 }
-async function loadDoc(coll,id) {
-  const {data} = sdkResult(await coll.doc(id).get());
-  return Array.isArray(data) ? data[0] : data;
+async function loadDoc(db, collection, id) {
+  // An indexed list query returns [] for first use, including inside a transaction.
+  const found = await collection.where({_id: db.command.in([id])}).limit(1).get();
+  return sdkResult(found).data[0];
 }
 async function verifySnapshot(db, snapshot, partial) {
   const records = db.collection(recordsCollection), days = db.collection(daysCollection);
   let present = 0, indexedDays = 0;
   for (const [id, expected] of snapshot.records) {
-    const row = await loadDoc(records,id);
+    const row = await loadDoc(db,records,id);
     if (row) {
       requireCondition(equalPrivate(row,expected), 'Target private record differs from the frozen source.');
       present++;
     }
   }
   for (const [id, expected] of snapshot.days) {
-    const doc = await loadDoc(days,id);
+    const doc = await loadDoc(db,days,id);
     if (doc) {
       const slots = safeIndex(doc,expected);
       if (!partial) requireCondition(slots.length === expected.slots.length, 'Incomplete target index.');
@@ -103,8 +104,8 @@ async function importSnapshot(db,snapshot) {
     for (const slot of day.slots) {
       await db.runTransaction(async transaction => {
         const records = transaction.collection(recordsCollection), days = transaction.collection(daysCollection);
-        const row = await loadDoc(records,slot.id);
-        const dayDoc = await loadDoc(days,dayKey);
+        const row = await loadDoc(db,records,slot.id);
+        const dayDoc = await loadDoc(db,days,dayKey);
         const slots = safeIndex(dayDoc,day);
         const expected = snapshot.records.get(slot.id);
         requireCondition(!row || equalPrivate(row,expected), 'Target changed during import.');

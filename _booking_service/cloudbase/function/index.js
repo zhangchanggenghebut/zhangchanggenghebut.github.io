@@ -50,9 +50,11 @@ function verified(result) {
   if (result?.code) throw Object.assign(new Error('Cloud database request failed'), { code: result.code });
   return result;
 }
-async function get(source, collection, key) {
-  const data = verified(await source.collection(collection).doc(key).get()).data;
-  return Array.isArray(data) ? data[0] : data;
+async function get(db, collection, key, source = db) {
+  // Use an indexed list query. CloudBase's single-document REST endpoint returns
+  // 404 on first use, while this query returns an empty list in the same transaction.
+  const result = await source.collection(collection).where({ _id: db.command.in([key]) }).limit(1).get();
+  return verified(result).data[0];
 }
 async function put(source, collection, key, data) {
   verified(await source.collection(collection).doc(key).set(data));
@@ -61,8 +63,8 @@ async function remove(source, collection, key) {
   verified(await source.collection(collection).doc(key).remove());
 }
 function dayId(row) { return row.day + '~' + row.device; }
-async function bucket(tx, row) {
-  const doc = await get(tx, days, dayId(row));
+async function bucket(db, row, source = db) {
+  const doc = await get(db, days, dayId(row), source);
   if (doc && (!Array.isArray(doc.slots) || doc.device !== row.device || doc.day !== row.day))
     throw new Error('Invalid booking index');
   return { day: row.day, device: row.device, slots: doc?.slots || [] };
@@ -80,10 +82,10 @@ async function mutate(db, action, v, secret) {
   return db.runTransaction(async tx => {
     let previous, oldBucket;
     if (action !== 'create') {
-      previous = await get(tx, records, id);
+      previous = await get(db, records, id, tx);
       if (!previous) fail(404, '这条预约已取消。');
       if (previous.revision !== v.revision) fail(409, stale);
-      oldBucket = await bucket(tx, previous);
+      oldBucket = await bucket(db, previous, tx);
       const index = oldBucket.slots.findIndex(slot => slot.id === id);
       if (index < 0) throw new Error('Missing booking index');
       oldBucket.slots = oldBucket.slots.filter(slot => slot.id !== id);
@@ -96,7 +98,7 @@ async function mutate(db, action, v, secret) {
 
     const row = details(previous ? { ...v, device: previous.device } : v, previous?.phone === null);
     const sameDay = previous && dayId(previous) === dayId(row);
-    const nextBucket = sameDay ? oldBucket : await bucket(tx, row);
+    const nextBucket = sameDay ? oldBucket : await bucket(db, row, tx);
     if (nextBucket.slots.some(slot => slot.start < row.end && slot.end > row.start)) fail(409, conflict);
     nextBucket.slots.push({ id, start: row.start, end: row.end, owner: publicName(row.owner) });
     nextBucket.slots.sort((a, b) => a.start.localeCompare(b.start));
@@ -112,7 +114,7 @@ async function mutate(db, action, v, secret) {
 async function limit(db, secret, scope, maximum, now) {
   const key = sign(secret, 'limit:' + scope);
   const allowed = await db.runTransaction(async tx => {
-    const doc = await get(tx, limits, key);
+    const doc = await get(db, limits, key, tx);
     const active = doc && doc.expires > now;
     if (active && doc.count >= maximum) return false;
     await put(tx, limits, key, { count: active ? doc.count + 1 : 1, expires: active ? doc.expires : now + 900 });

@@ -4,7 +4,7 @@
 
 ### 1. 选环境，先核对跨域权益
 
-用站主管理的腾讯云账号进入[云开发控制台](https://tcb.cloud.tencent.com/)，选择上海的预约专用 PostgreSQL 环境。**GitHub Pages 页面需要把 `zhangchanggenghebut.github.io` 加入安全域名。** 腾讯上海套餐表中，免费体验版支持匿名登录和云函数，每账号一个免费环境，每月 3,000 资源点，到期前一个月内可手动续期六个月，不支持超额按量计费，免费函数限 3 秒、256 MB。**免费版没有添加跨域安全域名的权益。** 只有额度或完成登录，还不足以开通本站的跨域预约服务。若已有可添加安全域名的环境，可复用其权益。若只允许零新增费用且没有相应权益，停在此处，保留现网，不自动开通付费套餐。[上海 PostgreSQL 套餐](https://cloud.tencent.com/document/product/876/127357) · [免费体验规则](https://cloudbase.cloud.tencent.com/pricing) · [安全域名](https://docs.cloudbase.net/service/safety-domain)
+用站主管理的腾讯云账号进入[云开发控制台](https://tcb.cloud.tencent.com/)，选择上海的预约专用 PostgreSQL 环境。**GitHub Pages 页面需要把 `zhangchanggenghebut.github.io` 加入安全域名。** 腾讯上海套餐表中，免费体验版支持匿名登录和云函数，每账号一个免费环境，每月 3,000 资源点，到期前一个月内可手动续期六个月，不支持超额按量计费。**免费版没有添加跨域安全域名的权益。** 只有额度或完成登录，还不足以开通本站的跨域预约服务。若已有可添加安全域名的环境，可复用其权益。若只允许零新增费用且没有相应权益，停在此处，保留现网，不自动开通付费套餐。[上海 PostgreSQL 套餐](https://cloud.tencent.com/document/product/876/127357) · [免费体验规则](https://cloudbase.cloud.tencent.com/pricing) · [安全域名](https://docs.cloudbase.net/service/safety-domain)
 
 ### 2. 身份、域名与数据
 
@@ -28,14 +28,24 @@ tcb cors list -e "$MAGS_ENV_ID"
 
 ### 3. 部署函数并导入
 
-从网站仓库根目录执行。该命令创建普通事件云函数，显式指定代码目录并在云端安装锁定的依赖。
+在控制台云函数页查看版本，或在 `DescribeEnvInfo` 返回值看 `Backend`。**cbf 是 V2，scf 是 V1**。以下两组命令均从网站仓库根目录开始，按实际版本选择一组。两种版本都选择普通事件函数，函数名 `equipment-booking`，入口 `index.main`。[腾讯版本说明](https://docs.cloudbase.net/cloud-function/v2)
+
+**V2（cbf）**　在 Linux 与 Node.js 24 环境用下列命令安装运行依赖并打包。压缩包根目录必须直接含 `index.js`、`package.json` 和 `node_modules/`。在「云函数 → 新建云函数 → 通过代码包创建」上传该包，选择控制台提供的 Node.js 24.11 或 24.14。部署后在「函数配置 → 环境变量」打开 **API Key 设置**，选择该预约环境专用的服务端 API Key。平台向函数注入凭证，Node SDK 4.x 自动读取。此密钥仅供服务端，网页使用的 Publishable Key 另行配置。V2 从 0.5 核、1 GB 起，按包含实例保留时间的用量计费，核对该环境的套餐与可用资源点。[V2 部署](https://docs.cloudbase.net/cloud-function/v2/deploy) · [V2 凭证与计费](https://docs.cloudbase.net/cloud-function/v2)
+
+```sh
+cd _booking_service/cloudbase/function
+npm ci --omit=dev
+zip -qr ../equipment-booking-v2.zip index.js package.json package-lock.json node_modules
+```
+
+**V1（scf）**　使用 Node.js 20.19，在同一环境以函数角色的临时凭证访问数据。以下命令从仓库根目录执行，在云端安装依赖。腾讯套餐表列出 V1 免费函数限 3 秒、256 MB，演练时记录实际响应时间。
 
 ```sh
 cd _booking_service/cloudbase
 tcb fn deploy equipment-booking --dir ./function --runtime Nodejs20.19 --install-dependency true -e "$MAGS_ENV_ID"
 ```
 
-在控制台该函数的配置里，确认入口 `index.main`。以私密配置写入 `BOOKING_SECRET`（迁移原预约须与旧 HMAC 密钥相同）、`BOOKING_ADMIN`（四位字符串，保留开头的零），切换准备阶段设 `BOOKING_READ_ONLY=true`。密钥、管理码、电话号码和预约私有备份只在受控环境中处理。浏览器若需要 Publishable Key，可复用已有公钥，或执行 `tcb env apikey create equipment-booking-browser -e "$MAGS_ENV_ID" --type publish_key`。只把 Publishable Key 放进网页。[函数部署](https://docs.cloudbase.net/cli-v1/functions/deploy) · [认证凭证](https://docs.cloudbase.net/authentication-v3/credential)
+两种版本均在函数的私密环境变量中设定 `BOOKING_SECRET`（迁移原预约须与旧 HMAC 密钥相同）、`BOOKING_ADMIN`（四位字符串，保留开头的零），切换准备阶段设 `BOOKING_READ_ONLY=true`。密钥、管理码、电话号码和预约私有备份只在受控环境中处理。浏览器若需要 Publishable Key，可复用已有公钥，或执行 `tcb env apikey create equipment-booking-browser -e "$MAGS_ENV_ID" --type publish_key`。只把 Publishable Key 放进网页。[函数部署](https://docs.cloudbase.net/cli-v1/functions/deploy) · [认证凭证](https://docs.cloudbase.net/authentication-v3/credential)
 
 在管理员终端用 `tcb fn invoke equipment-booking -e "$MAGS_ENV_ID" -d '{"action":"calendar","device":"weak-field"}'` 试读。应返回业务状态 `200` 和 `body.devices.weak-field`，CLI 自身的调用成功不足以确认数据库正常。
 
