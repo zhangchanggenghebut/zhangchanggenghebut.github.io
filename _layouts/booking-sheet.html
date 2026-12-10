@@ -6,6 +6,18 @@
   <meta name="referrer" content="same-origin">
   <meta name="robots" content="noindex">
   <title>{{ page.title | escape }} · MAGS</title>
+  {% if site.booking_sheet_live == true and site.booking_sheet_origin %}
+  <link id="hosted-sheet" rel="canonical" href="{{ site.booking_sheet_origin | escape }}{{ page.url | escape }}">
+  <script>
+    (() => {
+      const target = new URL(document.getElementById('hosted-sheet').href);
+      if (target.protocol !== 'https:' || target.origin === location.origin) return;
+      const device = new URLSearchParams(location.search).get('device');
+      if (device && /^[a-z-]+$/.test(device)) target.searchParams.set('device', device);
+      location.replace(target.href);
+    })();
+  </script>
+  {% endif %}
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #fff; color: #23333b; font-family: system-ui, sans-serif; }

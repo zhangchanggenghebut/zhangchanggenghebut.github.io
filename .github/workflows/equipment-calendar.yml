@@ -30,7 +30,13 @@ jobs:
       - name: Read the configured booking backend
         id: source
         run: |
-          ruby -ryaml -e 'mode = YAML.load_file("_config.yml").fetch("booking_backend", "legacy"); abort "Unknown booking backend" unless %w[legacy cloudbase].include?(mode); puts "mode=#{mode}"' >> "$GITHUB_OUTPUT"
+          ruby -ryaml -e 'config = YAML.load_file("_config.yml")
+            mode = config.fetch("booking_backend", "legacy")
+            if config["booking_sheet_live"] == true && !config["booking_sheet_origin"].to_s.empty?
+              mode = "standalone"
+            end
+            abort "Unknown booking backend" unless %w[legacy cloudbase standalone].include?(mode)
+            puts "mode=#{mode}"' >> "$GITHUB_OUTPUT"
 
       - name: Validate public booking times and names for all seven calendars
         if: steps.source.outputs.mode == 'legacy'
