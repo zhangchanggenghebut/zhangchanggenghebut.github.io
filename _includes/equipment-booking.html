@@ -1,5 +1,11 @@
 {% assign bookingLabels = site.data.equipment_booking_labels[page.lang] %}
-<section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}" data-calendar-url="{{ '/assets/data/equipment-occupancy.json' | relative_url | escape }}" data-booking-api="{{ site.booking_api_url | default: 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings' | escape }}" aria-label="{{ bookingLabels.calendar }}">
+<section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}"
+  {% if site.booking_backend == 'cloudbase' %}
+  data-provider="cloudbase" data-cloud-env="{{ site.booking_cloudbase_env | escape }}" data-cloud-function="{{ site.booking_cloudbase_function | default: 'equipment-booking' | escape }}" data-cloud-public-key="{{ site.booking_cloudbase_publishable_key | escape }}"
+  {% else %}
+  data-calendar-url="{{ '/assets/data/equipment-occupancy.json' | relative_url | escape }}" data-booking-api="{{ site.booking_api_url | default: 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings' | escape }}"
+  {% endif %}
+  aria-label="{{ bookingLabels.calendar }}">
   
   <div class="bk-planner">
     <div class="bk-toolbar">
@@ -19,9 +25,8 @@
   <div id="bk-slots"></div>
   <div id="bk-fallback">
     <button type="button" id="bk-retry" hidden>{% if page.lang == 'en' %}Reload calendar{% else %}重新加载日历{% endif %}</button>
-    <p>{% if page.lang == 'en' %}To request a time by email, include the instrument, date, and start and end times (Beijing time). The reservation takes effect after confirmation.{% else %}也可邮件联系管理员，注明设备名称、日期和起止时间（北京时间），收到确认后预约生效。{% endif %}
-      <a href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a>
-    </p>
+    <p>{% if page.lang == 'en' %}Booking enquiries{% else %}预约咨询{% endif %} · <a href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a></p>
+
   </div>
   <button type="button" id="bk-lookup">{% if page.lang == 'en' %}Manage a booking by date and time{% else %}按日期和时段管理我的预约{% endif %}</button>
   <button type="button" id="bk-export" disabled>{{ bookingLabels.exportMonth }}</button>
@@ -33,6 +38,14 @@
     <button type="submit" disabled>{{ bookingLabels.submit }}</button>
   </form>
   <p id="bk-receipt" role="status" aria-live="polite" tabindex="-1"></p>
+  <details id="bk-email-request">
+    <summary>{% if page.lang == 'en' %}Request by email{% else %}通过邮件申请预约{% endif %}</summary>
+    <p>{% if page.lang == 'en' %}Fill in the date, start and end times, and your name above. Send the request to the administrator and wait for confirmation.{% else %}填写上方的日期、起止时间和姓名，即可向管理员发送申请。收到回复确认后预约生效。{% endif %}</p>
+    <a id="bk-mail-link" href="mailto:{{ site.user_email | strip | escape }}" data-address="{{ site.user_email | strip | escape }}">{% if page.lang == 'en' %}Open email draft{% else %}打开预约邮件草稿{% endif %}</a>
+    <button type="button" id="bk-copy-request">{% if page.lang == 'en' %}Copy email request{% else %}复制邮件申请{% endif %}</button>
+    <p id="bk-mail-status" role="status" aria-live="polite"></p>
+    <textarea id="bk-mail-text" readonly hidden aria-label="{% if page.lang == 'en' %}Booking request to copy{% else %}待复制的预约申请{% endif %}"></textarea>
+  </details>
   <details id="bk-admin-login"><summary>{{ bookingLabels.adminLogin }}</summary>
     <form id="bk-login"><label>{{ bookingLabels.adminCode }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label><button>{{ bookingLabels.signIn }}</button></form>
   </details>
@@ -58,4 +71,4 @@
 .bk-snapshot{margin:.55rem 0;color:#405361;font-size:.9rem}.bk-snapshot.bk-error{color:#943122}#bk-lookup-time{grid-column:1/-1;border:1px solid #dae2e6;border-radius:.3rem}#bk-lookup-time label{display:inline-block;max-width:100%;margin-right:.5rem}#bk-fallback p{font-size:.9rem}
 </style>
 <link rel="stylesheet" href="{{ '/assets/css/booking-calendar.css' | relative_url }}?v=2">
-<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=10" async></script>
+<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=12" async></script>

@@ -27,12 +27,19 @@ jobs:
         with:
           ref: gh-pages
 
+      - name: Read the configured booking backend
+        id: source
+        run: |
+          ruby -ryaml -e 'mode = YAML.load_file("_config.yml").fetch("booking_backend", "legacy"); abort "Unknown booking backend" unless %w[legacy cloudbase].include?(mode); puts "mode=#{mode}"' >> "$GITHUB_OUTPUT"
+
       - name: Validate public booking times and names for all seven calendars
+        if: steps.source.outputs.mode == 'legacy'
         env:
           EXPORT_URL: ${{ vars.EQUIPMENT_CALENDAR_EXPORT_URL || vars.EQUIPMENT_OCCUPANCY_EXPORT_URL || 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/exports/equipment-calendar.json' }}
         run: python3 scripts/publish_availability.py --export-url "$EXPORT_URL"
 
       - name: Commit changes and ensure GitHub Pages serves the snapshot
+        if: steps.source.outputs.mode == 'legacy'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

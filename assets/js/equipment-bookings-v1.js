@@ -8,6 +8,8 @@ const english=root.dataset.language==='en';
 const tr=(zh,en)=>english?en:zh;
 const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3',vibrometer:tr('激光测振仪','Laser vibrometer'),sps:tr('等离子火花烧结（SPS）装置','Spark Plasma Sintering (SPS) System'),ppms:'PPMS DynaCool','weak-field':tr('微弱磁场测量系统','Ultra-Weak Magnetic Field Sensing System')};
 const base=root.dataset.bookingApi;
+const mainland=root.dataset.provider==='cloudbase';
+const cloud=mainland?createCloudBookingClient():null;
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');
 let slots=[],selected=null,token='',admin='',expiry=0,dayFilter='';
@@ -47,22 +49,80 @@ const englishErrors={
   "时段冲突或记录已更新，请刷新。": "Time slot conflict or booking changed. Please refresh.",
   "服务暂时不可用，请重试。": "The service is temporarily unavailable. Please try again."
 };
+// CloudBase standard HTTP API. Only the public environment configuration is embedded.
+// https://docs.cloudbase.net/http-api/auth/auth-sign-in-anonymously
+// https://docs.cloudbase.net/http-api/functions/functions-post
+function createCloudBookingClient(){
+ const env=root.dataset.cloudEnv||'', fn=root.dataset.cloudFunction||'equipment-booking';
+ const valid=/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(env)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,59}$/.test(fn);
+ const origin='https://'+env+'.api.tcloudbasegateway.com';
+ let identity='',access='',expires=0,pendingLogin=null;
+ function deviceId(){
+  if(identity)return identity;
+  const storageKey='mags:cloudbase:device:'+env;
+  try{identity=localStorage.getItem(storageKey)||''}catch{}
+  if(!/^[a-f0-9-]{36}$/.test(identity)){
+   identity=crypto.randomUUID();
+   try{localStorage.setItem(storageKey,identity)}catch{}
+  }
+  return identity;
+ }
+ async function signIn(){
+  if(!valid)throw Error('Invalid CloudBase configuration');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  try{
+   const headers={'Content-Type':'application/json','x-device-id':deviceId()};
+   if(root.dataset.cloudPublicKey)headers.Authorization='Bearer '+root.dataset.cloudPublicKey;
+   const response=await fetch(origin+'/auth/v1/signin/anonymously',{method:'POST',headers,body:'{}',credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal});
+   const auth=await response.json();
+   if(!response.ok||typeof auth.access_token!=='string'||!auth.access_token)throw Error('Anonymous login failed');
+   access=auth.access_token;
+   expires=Date.now()+Math.max(0,(Number(auth.expires_in)||300)-30)*1000;
+   return access;
+  }finally{clearTimeout(timer)}
+ }
+ async function bearer(){
+  if(access&&Date.now()<expires)return access;
+  if(!pendingLogin)pendingLogin=signIn().finally(()=>{pendingLogin=null});
+  return pendingLogin;
+ }
+ return async function callFunction(data,signal){
+  let token;
+  try{token=await bearer()}catch{
+   const error=Error(tr('未能连接国内预约服务，此操作尚未提交。可稍后重试或通过邮件申请。','Could not connect to the booking service. This request was not submitted. Try again later or request by email.'));
+   error.beforeSubmit=true;throw error;
+  }
+  const response=await fetch(origin+'/v1/functions/'+fn,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal});
+  if(response.status===401&&access===token){access='';expires=0}
+  if(!response.ok){const error=Error(tr('国内预约服务未能处理请求。','The booking service could not process the request.'));error.status=response.status;throw error}
+  const wire=await response.json();
+  const packet=[wire,wire?.data,wire?.result].find(item=>Number.isInteger(item?.status)&&item.status>=200&&item.status<600&&item.body&&typeof item.body==='object');
+  if(!packet)throw Error('Invalid cloud function response');
+  return packet;
+ };
+}
 async function api(data){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),12000);
  const changesBooking=data && ['create','edit','cancel'].includes(data.action);
  try {
-  const resp=await fetch(base,{method:'POST',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const body=await resp.json();
-  if(!resp.ok){
+  let status,body;
+  if(mainland){
+   ({status,body}=await cloud(data,controller.signal));
+  }else{
+   const resp=await fetch(base,{method:'POST',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+   status=resp.status;body=await resp.json();
+  }
+  if(status<200||status>=300){
    const message=english?englishErrors[body.error]:body.error;
    const error=Error(message||tr('操作未完成。','The request could not be completed.'));
-   error.status=resp.status;
+   error.status=status;
    throw error;
   }
   if(changesBooking && (typeof body?.id!=='string' || !body.id || (data.id && data.id!==body.id)))throw Error('Unconfirmed write');
   return body;
  } catch(error) {
+  if(error.beforeSubmit)throw error;
   if(changesBooking && (!error.status || error.status>=500)){
    throw Error(tr('操作结果尚未确认。请先用预约时段和预约码核实，亦可邮件联系管理员再决定是否重试。','The result is unconfirmed. Verify the booking with its time and code, or contact the administrator before retrying.'));
   }
@@ -78,7 +138,7 @@ function submit(form,fn){
  form.addEventListener('submit',async ev=>{ev.preventDefault();const b=ev.submitter||form.querySelector('button');b.disabled=true;
  if(form===entry)el('receipt').textContent='';
  try{await fn()}catch(e){
-  if(form===entry)showReceipt(e.message,true);
+  if(form===entry){el('email-request').open=true;showReceipt(e.message,true);}
   else note(e.message,true,dialog.open);
  }finally{b.disabled=false}});
 }
@@ -88,6 +148,36 @@ function showReceipt(text,error=false){
  receipt.textContent=text;
  receipt.focus();
 }
+function emailRequest(){
+ const fields=entry.elements;
+ for(const key of ['day','start','end','owner']){
+  if(!fields[key].reportValidity())return null;
+ }
+ const owner=fields.owner.value.trim();
+ if(!owner||fields.start.value>=fields.end.value){
+  el('mail-status').textContent=tr('请填写姓名，并确保结束时间晚于开始时间。','Enter a name and an end time later than the start time.');
+  return null;
+ }
+ const period=fields.day.value+' '+fields.start.value+'–'+fields.end.value;
+ const subject=tr('设备预约申请','Equipment booking request')+' · '+names[device]+' · '+fields.day.value;
+ const body=tr('设备：','Equipment: ')+names[device]+'\n'+tr('时段（北京时间）：','Time (Beijing time): ')+period+'\n'+tr('预约人：','Name: ')+owner+'\n\n'+tr('请核对此时段是否已有我的预约。如尚未登记，请回复确认能否预约。','Please check whether my booking already exists for this time. If not, please confirm whether it can be booked.');
+ return {subject,body,address:el('mail-link').dataset.address};
+}
+el('mail-link').addEventListener('click',event=>{
+ const draft=emailRequest();
+ if(!draft){event.preventDefault();return}
+ const {subject,body,address}=draft;
+ event.currentTarget.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+ el('mail-status').textContent=tr('请在邮件应用中发送申请；未打开草稿时可复制申请内容。','Send the draft in your email app. If it does not open, copy the request.');
+});
+el('copy-request').onclick=async()=>{
+ const draft=emailRequest();if(!draft)return;
+ const {subject,body,address}=draft;
+ const text=tr('收件人：','To: ')+address+'\n'+tr('主题：','Subject: ')+subject+'\n\n'+body;
+ const field=el('mail-text'),status=el('mail-status');
+ try{await navigator.clipboard.writeText(text);field.hidden=true;status.textContent=tr('已复制，可粘贴到邮件中发送给管理员。','Copied. Paste the request into your email and send it to the administrator.');}
+ catch{field.value=text;field.hidden=false;field.focus();field.select();status.textContent=tr('请手动复制下方已选中的内容。','Copy the selected request below.');}
+};
 function ownerLabel(row){return row.owner||tr('姓名未记录','Name not recorded')}
 function logout(){clearTimeout(expiry);admin='';el('management').replaceChildren();el('admin-login').hidden=false;if(dialog.open)dialog.close()}
 function openBooking(row,asAdmin){
@@ -180,7 +270,7 @@ async function adminPanel(){
  if(!r.items.length)box.append(node('p',tr("本月暂无预约。","No bookings this month.")));
  for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+(row.phone?' · '+row.phone:''),button(tr("管理","Manage"),()=>openBooking(row,true))));
 }
-const refreshInterval=5*60*1000;
+const refreshInterval=mainland?30000:5*60*1000;
 const staleAfter=12*60*60*1000;
 const dayPattern=/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 const monthPattern=/^\d{4}-(?:0[1-9]|1[0-2])$/;
@@ -211,7 +301,7 @@ function validateSnapshot(data){
 
 // A confirmed write may arrive before GitHub Pages publishes it. Keep only the
 // fields shown on the public calendar, one entry per slot across both languages.
-const changePrefix='mags-booking:confirmed:v1:';
+const changePrefix='mags-booking:confirmed:v1:'+(mainland?root.dataset.cloudEnv+':':'');
 const recentChanges=new Map();
 const retention=24*60*60*1000;
 const refreshDelays=[10000,15000,30000,60000,120000,300000];
@@ -307,7 +397,7 @@ function renderSnapshot(){
    :tr('正在读取已公布的预约时段……','Loading published bookings…');
  }else{
   const timestamp=new Intl.DateTimeFormat(english?'en-GB':'zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(snapshot.updatedAt));
-  let message=tr('日历公布于 '+timestamp+'（北京时间），计划每 5 分钟检查变动，发布时间可能延后。','Calendar published '+timestamp+' (Beijing time). Checks are scheduled every 5 minutes. Publication can take longer.');
+  let message=mainland?tr('日历读取于 '+timestamp+'（北京时间），打开页面时每 30 秒更新。','Calendar checked '+timestamp+' (Beijing time). Refreshes every 30 seconds while the page is visible.'):tr('日历公布于 '+timestamp+'（北京时间），计划每 5 分钟检查变动，发布时间可能延后。','Calendar published '+timestamp+' (Beijing time). Checks are scheduled every 5 minutes. Publication can take longer.');
   if(period<snapshot.firstMonth||period>snapshot.lastMonth){
    availability='outside';
    message+=' '+tr('所选月份超出公布范围（'+snapshot.firstMonth+' 至 '+snapshot.lastMonth+'），可用性未知。','The selected month is outside the published range ('+snapshot.firstMonth+' to '+snapshot.lastMonth+'). Availability is unknown.');
@@ -326,8 +416,26 @@ function renderSnapshot(){
  renderSlots();
 }
 
+const liveMonths=new Map();
+function loadLiveMonth(){
+ const period=month.value;
+ if(liveMonths.has(period))return liveMonths.get(period);
+ lastAttempt=Date.now();
+ const request=(async()=>{
+  try{
+   const next=validateSnapshot(await api({action:'calendar',device,month:period}));
+   if(next.firstMonth!==period||next.lastMonth!==period)throw Error('Incorrect calendar coverage');
+   if(month.value!==period)return;
+   snapshot=next;failed=false;
+  }catch{if(month.value===period)failed=true}
+  finally{liveMonths.delete(period);if(month.value===period)renderSnapshot()}
+ })();
+ liveMonths.set(period,request);
+ return request;
+}
 // Each visitor reads one public file from this site. Switching months filters it in memory.
 function loadSnapshot(afterWrite=false){
+ if(mainland)return loadLiveMonth();
  if(loading)return loading;
  lastAttempt=Date.now();
  const controller=new AbortController();
@@ -368,14 +476,20 @@ function changeMonth(offset){
 el('prev').onclick=()=>changeMonth(-1);
 el('next').onclick=()=>changeMonth(1);
 el('this-month').onclick=()=>{month.value=today.slice(0,7);month.onchange()};
-month.onchange=()=>{if(!month.value)return;rememberMonth();dayFilter='';note('');refresh(!snapshot)};
+month.onchange=()=>{
+ if(!month.value)return;
+ rememberMonth();dayFilter='';note('');
+ if(mainland&&snapshot?.firstMonth!==month.value){snapshot=null;failed=false}
+ refresh(mainland||!snapshot);
+};
 function confirmChange(action,before,after,result){
  const row=after||before;
  recordChange(before,after,result);
  if(row.device===device){
   month.value=row.day.slice(0,7);rememberMonth();dayFilter=row.day;
  }
- refresh(false);
+ if(mainland&&snapshot?.firstMonth!==month.value){snapshot=null;failed=false}
+ refresh(mainland);
  const titles={create:tr('预约成功','Booking confirmed'),edit:tr('预约修改成功','Booking updated'),cancel:tr('预约已取消','Booking cancelled')};
  const detail=names[row.device]+' · '+row.day+' '+row.start+'–'+row.end;
  showReceipt(titles[action]+' · '+detail+tr('（北京时间）。',' (Beijing time).')+(action==='create'?tr(' 请保管好预约码。',' Keep your booking code.'):''));
