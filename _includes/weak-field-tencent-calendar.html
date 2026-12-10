@@ -1,0 +1,28 @@
+{% assign qq = site.data.weak_field_tencent %}
+{% if qq.view_url and qq.view_url != empty %}
+  {% assign en = false %}{% if page.lang == 'en' %}{% assign en = true %}{% endif %}
+  <section class="qq-booking" aria-label="{% if en %}Tencent Docs booking calendar{% else %}腾讯文档预约日历{% endif %}">
+    <p>{% if en %}Check the calendar for a free slot, then complete the booking form. Enter your name and time slot in the public title, for example “Wang Ming 09:00–10:30”. All times are Beijing time.{% else %}先查看日历中的空闲时段，再填写预约。公开标题请写姓名和时段，例如“王明 09:00–10:30”。时间均为北京时间。{% endif %}</p>
+    <p class="qq-links">
+      {% if qq.form_url and qq.form_url != empty %}<a class="qq-action" href="{{ qq.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Book a time slot{% else %}填写预约{% endif %}</a>{% endif %}
+      <a href="{{ qq.view_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open the calendar in Tencent Docs{% else %}在腾讯文档中查看日历{% endif %}</a>
+    </p>
+    {% if qq.embed_url and qq.embed_url != empty %}
+    <iframe title="{% if en %}Booking calendar in Tencent Docs{% else %}腾讯文档预约日历{% endif %}" src="{{ qq.embed_url | escape }}" referrerpolicy="no-referrer" allowfullscreen></iframe>
+    {% endif %}
+    <p class="qq-records">
+      {% if en %}<a href="{{ '/calendar_weak_field_records-en.html' | relative_url }}">Manage an earlier booking in the original calendar</a>
+      {% else %}<a href="{{ '/calendar_weak_field_records.html' | relative_url }}">管理原日历已有预约</a>{% endif %}
+    </p>
+  </section>
+  <style>
+    .qq-booking { margin-top: 1.25rem; }
+    .qq-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+    .qq-records { margin-top: .8rem; font-size: .94rem; }
+    .qq-booking a.qq-action { display: inline-block; padding: .6rem .95rem; background: #315766; color: #fff; border-radius: .35rem; text-decoration: none; }
+    .qq-booking a.qq-action:is(:hover, :focus-visible) { background: #213f4b; text-decoration: underline; }
+    .qq-booking iframe { display: block; width: 100%; height: 75vh; height: 75svh; min-height: 28rem; border: 1px solid #d6dfe3; border-radius: .35rem; }
+  </style>
+{% else %}
+  {% include equipment-booking.html device="weak-field" %}
+{% endif %}

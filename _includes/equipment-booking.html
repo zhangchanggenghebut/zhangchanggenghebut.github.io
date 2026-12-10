@@ -4,7 +4,7 @@
 {% elsif site.booking_backend == 'cloudbase' and site.booking_sheet_live == true %}
 {% include equipment-booking-sheet.html device=include.device %}
 {% else %}
-<p lang="{{ page.lang }}"><a href="{{ sheet_path | relative_url }}?device={{ include.device | url_encode }}">{% if page.lang == 'en' %}Preview the shared booking sheet{% else %}预览共享预约表{% endif %}</a></p>
+{% unless page.legacy_weak_field_records %}<p lang="{{ page.lang }}"><a href="{{ sheet_path | relative_url }}?device={{ include.device | url_encode }}">{% if page.lang == 'en' %}Preview the shared booking sheet{% else %}预览共享预约表{% endif %}</a></p>{% endunless %}
 {% assign bookingLabels = site.data.equipment_booking_labels[page.lang] %}
 <section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}"
   {% if site.booking_backend == 'cloudbase' %}
@@ -33,12 +33,14 @@
   <button type="button" id="bk-retry" hidden>{% if page.lang == 'en' %}Reload calendar{% else %}重新加载日历{% endif %}</button>
   <button type="button" id="bk-lookup">{% if page.lang == 'en' %}Manage a booking by date and time{% else %}按日期和时段管理我的预约{% endif %}</button>
   <button type="button" id="bk-export" disabled>{{ bookingLabels.exportMonth }}</button>
-  <h3>{{ bookingLabels.newBooking }}</h3>
-  <p>{{ bookingLabels.publicHint }}</p>
-  <form id="bk-new">
+  {% unless page.legacy_weak_field_records %}<h3>{{ bookingLabels.newBooking }}</h3>
+  <p>{{ bookingLabels.publicHint }}</p>{% endunless %}
+  <form id="bk-new"{% if page.legacy_weak_field_records %} hidden inert{% endif %}>
+    {% if page.legacy_weak_field_records %}<fieldset disabled>{% endif %}
     {% include equipment-booking-fields.html %}
     <label>{{ bookingLabels.pin }} <small>{{ bookingLabels.pinHint }}</small><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="new-password"></label>
     <button type="submit" disabled>{{ bookingLabels.submit }}</button>
+    {% if page.legacy_weak_field_records %}</fieldset>{% endif %}
   </form>
   <p id="bk-receipt" role="status" aria-live="polite" tabindex="-1"></p>
   <details id="bk-admin-login"><summary>{{ bookingLabels.adminLogin }}</summary>

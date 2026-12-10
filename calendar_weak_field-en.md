@@ -7,4 +7,4 @@ Each time slot reserves the complete system. [View system components](/ultra-wea
 
 {% include instrument-usage-fee.html device="weak-field" %}
 
-{% include equipment-booking.html device="weak-field" %}
+{% include weak-field-tencent-calendar.html %}
