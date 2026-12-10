@@ -1,0 +1,25 @@
+{% assign is_english = false %}
+{% if page.lang == "en" %}{% assign is_english = true %}{% endif %}
+{% assign booking_url = "https://mags-booking.pages.dev/" %}
+<div style="max-width:780px">
+  <p><a href="{{ booking_url }}" target="_blank" rel="noopener">{% if is_english %}Open the SPS booking calendar in a new tab{% else %}在新标签页打开 SPS 预约日历{% endif %}</a></p>
+  <iframe id="sps-booking-calendar" src="{{ booking_url }}?embed=homepage"
+    title="{% if is_english %}SPS booking calendar{% else %}SPS 预约日历{% endif %}"
+    style="display:block;width:100%;height:1050px;border:0"></iframe>
+</div>
+<script>
+(() => {
+  const frame = document.getElementById('sps-booking-calendar');
+  const origin = new URL(frame.src).origin;
+  window.addEventListener('message', event => {
+    if (event.origin !== origin || event.source !== frame.contentWindow) return;
+    const {type, height} = event.data || {};
+    if (type === 'mags-sps-height' && Number.isSafeInteger(height) && height > 0) {
+      frame.style.height = height + 'px';
+    }
+  });
+  const measure = () => frame.contentWindow.postMessage('mags-sps-measure', origin);
+  frame.addEventListener('load', measure);
+  measure();
+})();
+</script>
