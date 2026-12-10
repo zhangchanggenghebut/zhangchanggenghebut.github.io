@@ -28,11 +28,6 @@
       <iframe class="qq-form-frame" title="{% if en %}Tencent Docs booking form{% else %}腾讯文档预约填写表单{% endif %}" src="{{ qq.form_url | escape }}" referrerpolicy="no-referrer"></iframe>
     </section>
     {% endif %}
-
-    <p class="qq-records">
-      {% if en %}<a href="{{ '/calendar_weak_field_records-en.html' | relative_url }}">Manage an earlier booking in the original calendar</a>
-      {% else %}<a href="{{ '/calendar_weak_field_records.html' | relative_url }}">管理原日历已有预约</a>{% endif %}
-    </p>
   </div>
   <style>
     main > .container:has(.qq-booking) {
@@ -69,7 +64,7 @@
     .qq-month-frame { height: max(980px, 94vh); }
     .qq-form-frame { height: 800px; }
     #booking-form { margin-top: 2rem; scroll-margin-top: 5rem; }
-    .qq-records { margin-top: .8rem; font-size: .94rem; }
+    main > .container:has(.qq-booking) > .row { margin-inline: 0; }
     @media (max-width: 600px) {
       main > .container:has(.qq-booking) { width: calc(100% - 16px); }
       .qq-heading { row-gap: .5rem; }
@@ -79,5 +74,5 @@
     }
   </style>
 {% else %}
-  {% include equipment-booking.html device="weak-field" %}
+  <p>{% if page.lang == 'en' %}The booking calendar is temporarily unavailable.{% else %}预约日历暂时无法打开。{% endif %}</p>
 {% endif %}
