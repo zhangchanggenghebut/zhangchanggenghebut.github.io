@@ -8,6 +8,7 @@ on:
     branches: [gh-pages]
     paths:
       - '.github/workflows/equipment-calendar.yml'
+      - '_config.yml'
       - 'scripts/publish_availability.py'
 
 permissions:
@@ -30,6 +31,7 @@ jobs:
       - name: Read the configured booking backend
         id: source
         run: |
+          # A device-specific Outlook pilot still needs the default backend for all other devices.
           ruby -ryaml -e 'mode = YAML.load_file("_config.yml").fetch("booking_backend", "legacy"); abort "Unknown booking backend" unless %w[legacy cloudbase outlook].include?(mode); puts "mode=#{mode}"' >> "$GITHUB_OUTPUT"
 
       - name: Validate public booking times and names for all seven calendars

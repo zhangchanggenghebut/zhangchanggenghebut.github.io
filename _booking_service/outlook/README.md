@@ -31,7 +31,11 @@
 
 弱磁设备可以先单独接入。在隔离的验收服务里设置 `BOOKING_PILOT_DEVICE=weak-field`，让授权映射命令和服务进程使用同一配置。在私有 `names.json` 中只放 `weak-field` 和它在 Outlook 中的实际名称。为验收使用独立的 SQLite 数据库和映射文件。
 
-把弱磁预约预览页指向验收接口。在国内网络打开全新的浏览器隐私窗口，直接从表单提交一条测试预约。核对页面回执、另一浏览器里的姓名和时段，并在 Outlook 中确认新日程。最后从网页用该预约的四位码改期，再核对两端。七台设备正式上线时，使用独立的正式配置，移除 `BOOKING_PILOT_DEVICE` 并生成全部七台设备的映射。
+在预览站的 `_config.yml` 中设置 `booking_outlook_pilot_device: weak-field`，并将 `booking_outlook_api` 设为已部署的 HTTPS 预约接口全址。这个配置把弱磁设备的中英两页指向 Outlook，其他设备沿用当前的 `booking_backend`。默认后端使用静态占用文件时，原定时发布仍继续运行。
+
+在国内网络打开全新的浏览器隐私窗口，直接从弱磁表单提交一条测试预约。核对页面回执、另一浏览器里的姓名和时段，并在 Outlook 中确认新日程。最后从网页用该预约的四位码改期，再核对两端。启用弱磁正式入口前，应先冻结旧端对这台设备的写入并完成历史预约核对，以免两个入口同时接受预约。七台设备全部迁移时，移除服务器的 `BOOKING_PILOT_DEVICE` 和网站的 `booking_outlook_pilot_device`，生成七台设备的正式映射，按下节做全站切换。
+
+Linux 主机可参考[部署说明](deploy/README.md)。
 
 ## 部署与验收
 

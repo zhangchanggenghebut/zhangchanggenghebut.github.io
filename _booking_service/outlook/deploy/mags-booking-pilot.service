@@ -1,0 +1,23 @@
+[Unit]
+Description=MAGS equipment booking pilot with Outlook calendars
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=mags-booking
+Group=mags-booking
+WorkingDirectory=/opt/mags-booking
+StateDirectory=mags-booking-pilot
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/mags-booking/pilot.env
+ExecStart=/usr/bin/python3 -B /opt/mags-booking/server.py
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
