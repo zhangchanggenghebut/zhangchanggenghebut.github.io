@@ -113,6 +113,7 @@ css: ["page.css"]
     .weak-top.has-slot { grid-template-areas: "summary form" "times form"; grid-template-rows: auto 1fr; }
   }
   @media (max-width: 600px) {
+    .weak-time-inputs { grid-template-columns: minmax(0, 1fr); }
     main > .container:has(.weak-booking) { width: calc(100% - 16px); }
     .weak-form-frame { height: 496px; }
     .weak-full-form { height: 800px; }
