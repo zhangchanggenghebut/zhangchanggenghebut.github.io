@@ -1,9 +1,9 @@
 {% assign bookingLabels = site.data.equipment_booking_labels[page.lang] %}
-<section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}" data-booking-api="{{ site.booking_api_url | default: 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings' | escape }}" aria-label="{{ bookingLabels.calendar }}">
+<section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}" data-calendar-url="{{ '/assets/data/equipment-occupancy.json' | relative_url | escape }}" data-booking-api="{{ site.booking_api_url | default: 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings' | escape }}" aria-label="{{ bookingLabels.calendar }}">
   
   <div class="bk-planner">
     <div class="bk-toolbar">
-      <div><h2>{% if page.lang == 'en' %}Booking calendar{% else %}预约日历{% endif %}</h2><span class="bk-zone">{{ bookingLabels.timezone }} · UTC+8</span></div>
+      <div><h2>{% if page.lang == 'en' %}Booking calendar{% else %}预约日历{% endif %}</h2><span class="bk-zone">{{ bookingLabels.timezone }}</span></div>
       <div class="bk-controls">
         <button type="button" id="bk-prev" aria-label="{% if page.lang == 'en' %}Previous month{% else %}上个月{% endif %}">‹</button>
         <input type="month" id="bk-month" required aria-label="{{ bookingLabels.month }}">
@@ -11,17 +11,19 @@
         <button type="button" id="bk-this-month">{% if page.lang == 'en' %}This month{% else %}本月{% endif %}</button>
       </div>
     </div>
+    <p id="bk-snapshot" class="bk-snapshot" role="status" aria-live="polite"></p>
     <div id="bk-calendar" class="bk-grid" aria-label="{{ bookingLabels.monthGrid }}"></div>
   </div>
   <p id="bk-status" role="status" aria-live="polite"></p>
   <h3>{{ bookingLabels.slots }}</h3>
   <div id="bk-slots"></div>
-  <div id="bk-fallback" hidden>
-    <button type="button" id="bk-retry">{% if page.lang == 'en' %}Retry live bookings{% else %}重新读取预约{% endif %}</button>
+  <div id="bk-fallback">
+    <button type="button" id="bk-retry" hidden>{% if page.lang == 'en' %}Reload calendar{% else %}重新加载日历{% endif %}</button>
     <p>{% if page.lang == 'en' %}To request a time by email, include the instrument, date, and start and end times (Beijing time). The reservation takes effect after confirmation.{% else %}也可邮件联系管理员，注明设备名称、日期和起止时间（北京时间），收到确认后预约生效。{% endif %}
       <a href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a>
     </p>
   </div>
+  <button type="button" id="bk-lookup">{% if page.lang == 'en' %}Manage a booking by date and time{% else %}按日期和时段管理我的预约{% endif %}</button>
   <button type="button" id="bk-export" disabled>{{ bookingLabels.exportMonth }}</button>
   <h3>{{ bookingLabels.newBooking }}</h3>
   <p>{{ bookingLabels.publicHint }}</p>
@@ -38,13 +40,21 @@
     <button type="button" id="bk-close" aria-label="{{ bookingLabels.close }}">{{ bookingLabels.close }}</button>
     <h3 id="bk-dialog-title"></h3>
     <p id="bk-dialog-status" role="status"></p>
-    <form id="bk-unlock"><label>{{ bookingLabels.ownerPin }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button>{{ bookingLabels.verify }}</button></form>
+    <form id="bk-unlock">
+      <fieldset id="bk-lookup-time" disabled hidden>
+        <legend>{% if page.lang == 'en' %}Booked time (Beijing time){% else %}预约时段（北京时间）{% endif %}</legend>
+        <label>{{ bookingLabels.date }}<input name="day" type="date" required></label>
+        <label>{{ bookingLabels.start }}<input name="start" type="time" required></label>
+        <label>{{ bookingLabels.end }}<input name="end" type="time" required></label>
+      </fieldset>
+      <label>{{ bookingLabels.ownerPin }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button>{{ bookingLabels.verify }}</button></form>
     <form id="bk-edit" hidden>{% include equipment-booking-fields.html %}<button>{{ bookingLabels.save }}</button> <button id="bk-cancel" type="button">{{ bookingLabels.cancel }}</button></form>
   </dialog>
 </section>
 <style>
 #mags-booking{max-width:780px;margin:1rem auto;padding:1rem;color:#203747;font:16px/1.6 system-ui,sans-serif}#mags-booking form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.8rem;margin:1rem 0}#mags-booking [hidden]{display:none!important}#mags-booking label{display:block;color:inherit;font-size:1rem}#mags-booking input,#mags-booking textarea{box-sizing:border-box;width:100%;padding:.5rem;height:auto;border:1px solid #b6c4cc;border-radius:.3rem;background:white;color:#152733;font:inherit}#mags-booking input[type=month]{width:auto}#mags-booking button{cursor:pointer;border:1px solid #597282;border-radius:.3rem;background:white;color:#18394b;padding:.45rem .7rem;font:inherit}#mags-booking form button{align-self:end;background:#194b63;color:white}#mags-booking button:disabled{opacity:.5}#mags-booking summary{cursor:pointer}#bk-admin-login{margin-top:2rem}#bk-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,600px);max-height:85vh;padding:1.2rem;border:1px solid #73848c;border-radius:.5rem}#bk-dialog::backdrop{background:#132b3b66}.bk-line{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid #dae2e6}.bk-error{color:#943122}
 
+.bk-snapshot{margin:.55rem 0;color:#405361;font-size:.9rem}.bk-snapshot.bk-error{color:#943122}#bk-lookup-time{grid-column:1/-1;border:1px solid #dae2e6;border-radius:.3rem}#bk-lookup-time label{display:inline-block;max-width:100%;margin-right:.5rem}#bk-fallback p{font-size:.9rem}
 </style>
 <link rel="stylesheet" href="{{ '/assets/css/booking-calendar.css' | relative_url }}?v=1">
-<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=8" async></script>
+<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=9" async></script>

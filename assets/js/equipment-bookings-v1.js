@@ -10,7 +10,7 @@ const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magneti
 const base=root.dataset.bookingApi;
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');
-let slots=[],selected=null,token='',admin='',expiry=0,generation=0,dayFilter='';
+let slots=[],selected=null,token='',admin='',expiry=0,dayFilter='';
 let availability='loading';
 month.value=today.slice(0,7);
 entry.elements.day.value=today;
@@ -41,19 +41,12 @@ const englishErrors={
   "时段冲突或记录已更新，请刷新。": "Time slot conflict or booking changed. Please refresh.",
   "服务暂时不可用，请重试。": "The service is temporarily unavailable. Please try again."
 };
-async function api(data,query){
+async function api(data){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),12000);
  const changesBooking=data && ['create','edit','cancel'].includes(data.action);
  try {
-  const options={cache:'no-store',signal:controller.signal};
-  if(data){
-   options.method='POST';
-   options.headers={'Content-Type':'application/json'};
-   options.body=JSON.stringify(data);
-  }
-  const url=query?base+'?'+new URLSearchParams(query):base;
-  const resp=await fetch(url,options);
+  const resp=await fetch(base,{method:'POST',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const body=await resp.json();
   if(!resp.ok){
    const message=english?englishErrors[body.error]:body.error;
@@ -64,9 +57,9 @@ async function api(data,query){
   return body;
  } catch(error) {
   if(changesBooking && (!error.status || error.status>=500)){
-   throw Error(tr('操作结果尚未确认。请先重新读取预约记录，核对后再决定是否重试。','The result is unconfirmed. Reload the bookings and check the record before trying again.'));
+   throw Error(tr('操作结果尚未确认。请先用预约时段和预约码核实，亦可邮件联系管理员再决定是否重试。','The result is unconfirmed. Verify the booking with its time and code, or contact the administrator before retrying.'));
   }
-  if(!error.status)throw Error(tr('预约服务未响应，请稍后重试。','The booking service did not respond. Please try again.'));
+  if(!error.status)throw Error(tr('预约管理服务未响应，可稍后重试或邮件联系管理员。','The booking management service did not respond. Try again later or email the administrator.'));
   throw error;
  } finally {clearTimeout(timeout)}
 }
@@ -76,29 +69,37 @@ function line(txt,b){const row=node('div','');row.className='bk-line';row.append
 function formValues(form){return Object.fromEntries(new FormData(form))}
 function submit(form,fn){
  form.addEventListener('submit',async ev=>{ev.preventDefault();const b=ev.submitter||form.querySelector('button');b.disabled=true;
- try{await fn()}catch(e){note(e.message,true,dialog.open)}finally{b.disabled=form===entry && availability!=='ready'}});
+ try{await fn()}catch(e){note(e.message,true,dialog.open)}finally{b.disabled=false}});
 }
 function logout(){clearTimeout(expiry);admin='';el('management').replaceChildren();el('admin-login').hidden=false;if(dialog.open)dialog.close()}
 function openBooking(row,asAdmin){
  selected=row;token=asAdmin?admin:'';note('',false,true);el('unlock').reset();edit.hidden=true;el('unlock').hidden=asAdmin;
- el('dialog-title').textContent=names[row.device]+' · '+row.day+' '+row.start+'–'+row.end;dialog.showModal();
+ const lookup=el('lookup-time');
+ lookup.hidden=lookup.disabled=!!row.day;
+ if(!row.day)el('unlock').elements.day.value=dayFilter||entry.elements.day.value||today;
+ el('dialog-title').textContent=row.day?names[row.device]+' · '+row.day+' '+row.start+'–'+row.end:names[device]+' · '+tr('管理我的预约','Manage my booking');
+ dialog.showModal();
  if(asAdmin)showDetails(row);
 }
 function showDetails(row){selected=row;for(const k of ['day','start','end','phone','owner','location','notes'])edit.elements[k].value=row[k]??'';edit.elements.phone.required=Boolean(row.phone);el('unlock').hidden=true;edit.hidden=false}
+el('lookup').onclick=()=>openBooking({device},false);
 el('close').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{token='';selected=null;edit.reset();el('unlock').reset()});
 function renderSlots(){
  const list=el('slots');list.replaceChildren();
- if(availability!=='ready'){
+ if(availability!=='ready'&&availability!=='stale'){
   list.append(node('p',availability==='loading'
    ?tr('正在读取已预约时段……','Loading booked times…')
-   :tr('暂时无法读取已预约时段，空白日期的可用性未知。','Booked times are unavailable. Blank dates have unknown availability.')));
+   :availability==='outside'?tr('这个月没有可供查询的日历。','No calendar is published for this month.')
+   :tr('暂时无法读取已预约时段。','Booked times are unavailable.')));
   return;
  }
  if(dayFilter)list.append(button(tr("显示整月","Show full month"),()=>{dayFilter='';calendar();renderSlots()}));
  const visible=slots.filter(x=>!dayFilter||x.day===dayFilter);
- if(!visible.length)list.append(node('p',dayFilter?tr("该日暂无预约。","No bookings on this date."):tr("本月暂无预约。","No bookings this month.")));
- for(const r of visible)list.append(line(r.day+'　'+r.start+'–'+r.end+'　'+r.owner,button(tr("管理我的预约","Manage my booking"),()=>openBooking(r,false))));
+ if(!visible.length)list.append(node('p',availability==='stale'
+  ?tr("上次公布的日历里没有列出这个时段的预约。当前可用性未知。","The last publication lists no bookings for this selection. Current availability is unknown.")
+  :dayFilter?tr("截至公布时，该日没有已登记时段。","No bookings were published for this date."):tr("截至公布时，本月没有已登记时段。","No bookings were published for this month.")));
+ for(const r of visible)list.append(line(r.day+'　'+r.start+'–'+r.end,button(tr("管理我的预约","Manage my booking"),()=>openBooking(r,false))));
 }
 function markSelectedDay(date){
  for(const cell of el('calendar').querySelectorAll('button[data-date]')){
@@ -143,10 +144,10 @@ function calendar(){
    const time=slot.start+'–'+slot.end;
    const event=node('span','');event.className='bk-event';
    const hours=node('span',time);hours.className='bk-time';
-   const owner=node('span',slot.owner);owner.className='bk-owner';
-   event.append(hours,owner);day.append(event);day.className='busy';
-   accessible.push(time+' '+slot.owner);
+   event.append(hours);day.append(event);day.className='busy';
+   accessible.push(time);
   }
+  if(!['ready','stale'].includes(availability))day.disabled=true;
   day.setAttribute('aria-label',accessible.join(', '));
   grid.append(day);
  }
@@ -160,36 +161,94 @@ async function adminPanel(){
  if(!r.items.length)box.append(node('p',tr("本月暂无预约。","No bookings this month.")));
  for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+(row.phone?' · '+row.phone:''),button(tr("管理","Manage"),()=>openBooking(row,true))));
 }
-async function refresh(){
- const seq=++generation;
- const createButton=entry.querySelector('button[type="submit"]');
- availability='loading';
- slots=[];
- calendar();
- renderSlots();
- createButton.disabled=true;
- el('export').disabled=true;
- el('fallback').hidden=true;
- try{
-  const result=await api(null,{month:month.value,device});
-  if(seq!==generation)return;
-  if(!Array.isArray(result.items))throw Error('Invalid calendar response');
-  slots=result.items;
- }catch(error){
-  if(seq!==generation)return;
-  availability='unavailable';
-  renderSlots();
-  el('fallback').hidden=false;
-  return;
+const refreshInterval=15*60*1000;
+const staleAfter=12*60*60*1000;
+const dayPattern=/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
+const monthPattern=/^\d{4}-(?:0[1-9]|1[0-2])$/;
+const timePattern=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+let snapshot=null,loading=null,failed=false,lastAttempt=0;
+const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
+
+function validateSnapshot(data){
+ if(!data||data.version!==1||typeof data.updatedAt!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(data.updatedAt)
+    ||!Number.isFinite(Date.parse(data.updatedAt))||Date.parse(data.updatedAt)>Date.now()+5*60*1000
+    ||!monthPattern.test(data.firstMonth)||!monthPattern.test(data.lastMonth)||data.firstMonth>data.lastMonth
+    ||!data.devices||!own(data.devices,device))throw Error('Invalid calendar snapshot');
+ const days=data.devices[device];
+ if(!days||Array.isArray(days)||typeof days!=='object')throw Error('Invalid device calendar');
+ const bookings=[];
+ for(const [day,intervals] of Object.entries(days)){
+  const date=new Date(day+'T00:00:00Z'),period=day.slice(0,7);
+  if(!dayPattern.test(day)||!Number.isFinite(date.valueOf())||date.toISOString().slice(0,10)!==day
+     ||period<data.firstMonth||period>data.lastMonth||!Array.isArray(intervals))throw Error('Invalid calendar day');
+  for(const pair of intervals){
+   if(!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string'||!timePattern.test(pair[0])||typeof pair[1]!=='string'||!(timePattern.test(pair[1])||pair[1]==='24:00')||pair[0]>=pair[1])throw Error('Invalid time slot');
+   bookings.push({device,day,start:pair[0],end:pair[1]});
+  }
  }
- availability='ready';
+ bookings.sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start));
+ return {updatedAt:data.updatedAt,firstMonth:data.firstMonth,lastMonth:data.lastMonth,bookings};
+}
+
+function renderSnapshot(){
+ const status=el('snapshot');
+ const period=month.value;
+ slots=[];
+ if(!snapshot){
+  availability=failed?'unavailable':'loading';
+  status.textContent=failed
+   ?tr('日历暂时无法读取，所选月份的可用性未知。','The calendar is unavailable. Availability for this month is unknown.')
+   :tr('正在读取已公布的预约时段……','Loading published bookings…');
+ }else{
+  const timestamp=new Intl.DateTimeFormat(english?'en-GB':'zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(snapshot.updatedAt));
+  let message=tr('日历公布于 '+timestamp+'（北京时间），计划每 15 分钟检查变动。','Calendar published '+timestamp+' (Beijing time). Changes are checked every 15 minutes.');
+  if(period<snapshot.firstMonth||period>snapshot.lastMonth){
+   availability='outside';
+   message+=' '+tr('所选月份超出公布范围（'+snapshot.firstMonth+' 至 '+snapshot.lastMonth+'），可用性未知。','The selected month is outside the published range ('+snapshot.firstMonth+' to '+snapshot.lastMonth+'). Availability is unknown.');
+  }else{
+   slots=snapshot.bookings.filter(row=>row.day.slice(0,7)===period);
+   availability=failed||Date.now()-Date.parse(snapshot.updatedAt)>staleAfter?'stale':'ready';
+   if(availability==='stale')message+=' '+tr('更新尚未确认。下方仅供查阅上次公布的时段，空白日期的可用性未知。','The latest update could not be confirmed. The times below are from the last publication. Availability on blank dates is unknown.');
+  }
+  status.textContent=message;
+ }
+ status.className='bk-snapshot'+(['unavailable','stale','outside'].includes(availability)?' bk-error':'');
+ el('retry').hidden=!['unavailable','stale','outside'].includes(availability);
+ el('export').disabled=availability!=='ready';
  calendar();
  renderSlots();
- createButton.disabled=false;
- el('export').disabled=false;
- try{await adminPanel()}catch(error){if(seq===generation)note(error.message,true)}
 }
-el('retry').onclick=refresh;
+
+// Each visitor reads one public file from this site. Switching months filters it in memory.
+function loadSnapshot(){
+ if(loading)return loading;
+ lastAttempt=Date.now();
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ loading=(async()=>{
+  try{
+   const url=new URL(root.dataset.calendarUrl,location.href);
+   if(url.origin!==location.origin)throw Error('Expected a same-origin calendar');
+   const resp=await fetch(url,{cache:'no-store',mode:'same-origin',redirect:'error',signal:controller.signal});
+   if(!resp.ok)throw Error('Calendar unavailable');
+   snapshot=validateSnapshot(await resp.json());failed=false;
+  }catch{failed=true}
+  finally{clearTimeout(timer);loading=null;renderSnapshot()}
+ })();
+ return loading;
+}
+
+function refresh(publication=true){
+ renderSnapshot();
+ if(publication)loadSnapshot();
+ if(admin)adminPanel().catch(error=>note(error.message,true));
+}
+el('retry').onclick=loadSnapshot;
+function checkForPublication(){
+ if(document.visibilityState==='visible'&&Date.now()-lastAttempt>=refreshInterval)loadSnapshot();
+}
+setInterval(checkForPublication,refreshInterval);
+document.addEventListener('visibilitychange',checkForPublication);
 function changeMonth(offset){
  const [year,m]=month.value.split('-').map(Number);
  const date=new Date(year,m-1+offset,1);
@@ -199,15 +258,27 @@ function changeMonth(offset){
 el('prev').onclick=()=>changeMonth(-1);
 el('next').onclick=()=>changeMonth(1);
 el('this-month').onclick=()=>{month.value=today.slice(0,7);month.onchange()};
-month.onchange=()=>{if(!month.value)return;dayFilter='';note('');refresh()};
-submit(entry,async()=>{if(availability!=='ready')return;const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note(tr("预约已保存。请保管好你的 4 位预约码。","Booking saved. Keep your 4-digit booking code."));await refresh()});
+month.onchange=()=>{if(!month.value)return;dayFilter='';note('');refresh(!snapshot)};
+submit(entry,async()=>{const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note(tr("预约已保存，公开日历将在下次同步后显示。请保管好 4 位预约码。","Booking saved. It will appear after the next calendar update. Keep your 4-digit code."));await refresh()});
 submit(el('login'),async()=>{const r=await api({action:'admin-login',pin:el('login').elements.pin.value});el('login').reset();admin=r.token;clearTimeout(expiry);expiry=setTimeout(logout,15*60*1000);await adminPanel();note(tr("已进入管理员模式。","Signed in as administrator."))});
-submit(el('unlock'),async()=>{const id=selected.id;const r=await api({action:'unlock',id,pin:el('unlock').elements.pin.value});const row=await api({action:'read',id,token:r.token});if(!dialog.open||selected?.id!==id)return;token=r.token;el('unlock').reset();showDetails(row);note('',false,true)});
-submit(edit,async()=>{const v=formValues(edit);await api({...v,action:'edit',id:selected.id,revision:selected.revision,token});dialog.close();month.value=v.day.slice(0,7);dayFilter='';note(tr("修改已保存。","Changes saved."));await refresh()});
-el('cancel').onclick=async ev=>{if(!selected||!confirm(tr("确定取消这条设备预约？","Cancel this equipment reservation?")))return;const b=ev.currentTarget;b.disabled=true;try{await api({action:'cancel',id:selected.id,revision:selected.revision,token});dialog.close();note(tr("预约已取消。","Reservation cancelled."));await refresh()}catch(e){note(e.message,true,true)}finally{b.disabled=false}};
+submit(el('unlock'),async()=>{
+ const chosen=selected,values=formValues(el('unlock'));
+ if(!chosen)return;
+ const {day,start,end}=chosen.day?chosen:values;
+ if(!day||!start||!end||start>=end)throw Error(tr('请填写预约日期和有效的起止时间。','Enter the booking date and valid start and end times.'));
+ const result=await api({action:'unlock',device,day,start,end,pin:values.pin});
+ if(!dialog.open||selected!==chosen)return;
+ if(!result.id||!result.token)throw Error(tr('未能核实这条预约。','Unable to verify the reservation.'));
+ const row=await api({action:'read',id:result.id,token:result.token});
+ if(!dialog.open||selected!==chosen)return;
+ token=result.token;el('unlock').reset();showDetails(row);note('',false,true);
+});
+submit(edit,async()=>{const v=formValues(edit);await api({...v,action:'edit',id:selected.id,revision:selected.revision,token});dialog.close();month.value=v.day.slice(0,7);dayFilter='';note(tr("修改已保存，公开日历将在下次同步后更新。","Changes saved. The public calendar will update at the next sync."));await refresh()});
+el('cancel').onclick=async ev=>{if(!selected||!confirm(tr("确定取消这条设备预约？","Cancel this equipment reservation?")))return;const b=ev.currentTarget;b.disabled=true;try{await api({action:'cancel',id:selected.id,revision:selected.revision,token});dialog.close();note(tr("预约已取消，公开日历将在下次同步后更新。","Reservation cancelled. The public calendar will update at the next sync."));await refresh()}catch(e){note(e.message,true,true)}finally{b.disabled=false}};
 el('export').onclick=()=>{const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MAGS//Equipment Bookings//ZH'];
  const stamp=(day,t)=>new Date(day+'T'+t+':00+08:00').toISOString().replace(/[:-]|\.\d{3}/g,'');
- for(const r of slots)ics.push('BEGIN:VEVENT','UID:'+r.id+'@mags','DTSTAMP:'+new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),'DTSTART:'+stamp(r.day,r.start),'DTEND:'+stamp(r.day,r.end),'SUMMARY:'+names[device]+tr(" 设备预约"," reservation"),'END:VEVENT');
+ for(const r of slots)ics.push('BEGIN:VEVENT','UID:'+device+'-'+r.day+'-'+r.start.replace(':','')+'-'+r.end.replace(':','')+'@mags','DTSTAMP:'+new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),'DTSTART:'+stamp(r.day,r.start),'DTEND:'+stamp(r.day,r.end),'SUMMARY:'+names[device]+tr(" 设备预约"," reservation"),'END:VEVENT');
  ics.push('END:VCALENDAR');const url=URL.createObjectURL(new Blob([ics.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));const a=node('a','');a.href=url;a.download=device+'-'+month.value+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+entry.querySelector('button[type="submit"]').disabled=false;
 refresh();
 })();

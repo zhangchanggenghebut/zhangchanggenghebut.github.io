@@ -1,7 +1,7 @@
 zh-CN:
   calendar: "设备预约"
   month: "查看月份"
-  timezone: "北京时间"
+  timezone: "北京时间（UTC+8）"
   monthGrid: "月历"
   slots: "已预约时段"
   exportMonth: "导出本月日历（ICS）"
@@ -25,7 +25,7 @@ zh-CN:
   pinHint: "（用于修改或取消这条预约）"
   location: "地点（选填）"
   notes: "备注（选填）"
-  publicHint: "姓名和时段会显示在公开日历上。"
+  publicHint: "公开日历只显示占用时段。提交时会再次核对时段是否可用。"
 en:
   calendar: "Equipment reservations"
   month: "View month"
@@ -53,4 +53,4 @@ en:
   pinHint: "(Use this code to change or cancel your booking.)"
   location: "Location (optional)"
   notes: "Notes (optional)"
-  publicHint: "Your name and time slot will appear on the public calendar."
+  publicHint: "The public calendar shows occupied times only. Availability is checked again when you book."

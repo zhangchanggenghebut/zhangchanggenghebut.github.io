@@ -1,0 +1,59 @@
+name: Publish equipment availability
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/equipment-calendar.yml'
+      - 'scripts/publish_availability.py'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-equipment-availability
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: Fetch and validate all seven calendars
+        env:
+          EXPORT_URL: ${{ vars.EQUIPMENT_OCCUPANCY_EXPORT_URL || 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/exports/equipment-occupancy.json' }}
+        run: python3 scripts/publish_availability.py --export-url "$EXPORT_URL"
+
+      - name: Commit changes and ensure GitHub Pages serves the snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          datafile=assets/data/equipment-occupancy.json
+          git add -- "$datafile"
+          if ! git diff --cached --quiet -- "$datafile"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update equipment calendar availability" -- "$datafile"
+            git pull --rebase origin gh-pages
+            git push origin HEAD:gh-pages
+          fi
+
+          # A token-authored commit does not automatically start a branch Pages build.
+          # Comparing what is served also recovers on the next run after a failed build.
+          site_root=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          live="$RUNNER_TEMP/live-equipment-occupancy.json"
+          url="${site_root%/}/$datafile?revision=$(git rev-parse HEAD)"
+          if curl --fail --silent --show-error --location --max-time 20 "$url" -o "$live" && cmp -s "$live" "$datafile"; then
+            exit 0
+          fi
+          gh api --silent --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
