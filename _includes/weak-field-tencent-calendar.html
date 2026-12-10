@@ -1,27 +1,82 @@
 {% assign qq = site.data.weak_field_tencent %}
 {% if qq.view_url and qq.view_url != empty %}
   {% assign en = false %}{% if page.lang == 'en' %}{% assign en = true %}{% endif %}
-  <section class="qq-booking" aria-label="{% if en %}Tencent Docs booking calendar{% else %}腾讯文档预约日历{% endif %}">
-    <p>{% if en %}Anyone can view the calendar. Sign in to Tencent Docs to book a time slot. Enter your name and time slot in the public title, for example “Wang Ming 09:00–10:30”. All times are Beijing time.{% else %}查看日历无需登录，提交预约需登录腾讯文档。公开标题请写姓名和时段，例如“王明 09:00–10:30”。时间均为北京时间。{% endif %}</p>
-    <p class="qq-links">
-      {% if qq.form_url and qq.form_url != empty %}<a class="qq-action" href="{{ qq.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Book a time slot{% else %}填写预约{% endif %}</a>{% endif %}
-      <a href="{{ qq.view_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open the calendar in Tencent Docs{% else %}在腾讯文档中查看日历{% endif %}</a>
-    </p>
-    {% if qq.embed_url and qq.embed_url != empty %}
-    <iframe title="{% if en %}Booking calendar in Tencent Docs{% else %}腾讯文档预约日历{% endif %}" src="{{ qq.embed_url | escape }}" referrerpolicy="no-referrer" allowfullscreen></iframe>
+  <div class="qq-booking">
+    <section aria-labelledby="booking-month">
+      <div class="qq-heading">
+        <h2 id="booking-month">{% if en %}Booking calendar{% else %}预约日历{% endif %}</h2>
+        <div class="qq-actions">
+          <a href="{{ qq.view_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open calendar in a new tab{% else %}单独打开日历{% endif %}</a>
+          {% if qq.form_url and qq.form_url != empty %}
+          <a class="qq-action" href="#booking-form">{% if en %}Book a time slot{% else %}填写预约{% endif %}</a>
+          {% endif %}
+        </div>
+      </div>
+      <p>{% if en %}Anyone can view the calendar. All times are Beijing time (UTC+8).{% else %}查看日历无需登录。所有时段均为北京时间。{% endif %}</p>
+      {% if qq.embed_url and qq.embed_url != empty %}
+      <iframe class="qq-month-frame" title="{% if en %}Monthly equipment availability{% else %}微弱磁场测量系统月历{% endif %}" src="{{ qq.embed_url | escape }}" referrerpolicy="no-referrer" allowfullscreen></iframe>
+      {% endif %}
+    </section>
+
+    {% if qq.form_url and qq.form_url != empty %}
+    <section id="booking-form" aria-labelledby="booking-form-title">
+      <div class="qq-heading">
+        <h2 id="booking-form-title">{% if en %}Booking form{% else %}填写预约{% endif %}</h2>
+        <a href="{{ qq.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open form in a new tab{% else %}单独打开表单{% endif %}</a>
+      </div>
+      <p>{% if en %}Sign in to Tencent Docs to submit. Enter your name and time slot in the public title, for example “Wang Ming 09:00–10:30”.{% else %}提交预约需登录腾讯文档。公开标题请写姓名和时段，例如“王明 09:00–10:30”。{% endif %}</p>
+      <iframe class="qq-form-frame" title="{% if en %}Tencent Docs booking form{% else %}腾讯文档预约填写表单{% endif %}" src="{{ qq.form_url | escape }}" referrerpolicy="no-referrer"></iframe>
+    </section>
     {% endif %}
+
     <p class="qq-records">
       {% if en %}<a href="{{ '/calendar_weak_field_records-en.html' | relative_url }}">Manage an earlier booking in the original calendar</a>
       {% else %}<a href="{{ '/calendar_weak_field_records.html' | relative_url }}">管理原日历已有预约</a>{% endif %}
     </p>
-  </section>
+  </div>
   <style>
-    .qq-booking { margin-top: 1.25rem; }
-    .qq-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+    main > .container:has(.qq-booking) {
+      width: calc(100% - clamp(24px, 4%, 80px));
+      max-width: 1680px;
+    }
+    .qq-booking { margin-top: 1.75rem; }
+    .qq-heading, .qq-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .6rem 1.25rem;
+    }
+    .qq-heading { justify-content: space-between; }
+    .qq-heading h2 { margin: 0; font-size: 1.5rem; line-height: 1.35; font-weight: 600; }
+    .qq-booking section > p { margin: .65rem 0 1rem; }
+    .qq-heading a { color: #315766; text-decoration: underline; text-underline-offset: .16em; }
+    .qq-heading .qq-action {
+      display: inline-block;
+      padding: .55rem .95rem;
+      color: #fff;
+      background: #315766;
+      border-radius: .35rem;
+      text-decoration: none;
+    }
+    .qq-action:is(:hover, :focus-visible) { background: #213f4b; }
+    .qq-booking iframe {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid #d6dfe3;
+      border-radius: .4rem;
+    }
+    .qq-month-frame { height: max(980px, 94vh); }
+    .qq-form-frame { height: 800px; }
+    #booking-form { margin-top: 2rem; scroll-margin-top: 5rem; }
     .qq-records { margin-top: .8rem; font-size: .94rem; }
-    .qq-booking a.qq-action { display: inline-block; padding: .6rem .95rem; background: #315766; color: #fff; border-radius: .35rem; text-decoration: none; }
-    .qq-booking a.qq-action:is(:hover, :focus-visible) { background: #213f4b; text-decoration: underline; }
-    .qq-booking iframe { display: block; width: 100%; height: 75vh; height: 75svh; min-height: 28rem; border: 1px solid #d6dfe3; border-radius: .35rem; }
+    @media (max-width: 600px) {
+      main > .container:has(.qq-booking) { width: calc(100% - 16px); }
+      .qq-heading { row-gap: .5rem; }
+      .qq-actions { gap: .45rem .8rem; }
+      .qq-month-frame { height: max(850px, 96svh); }
+      .qq-form-frame { height: 850px; }
+    }
   </style>
 {% else %}
   {% include equipment-booking.html device="weak-field" %}
