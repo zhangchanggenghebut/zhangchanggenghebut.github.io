@@ -1,0 +1,85 @@
+---
+layout: default
+css: ["page.css"]
+---
+{% assign en = false %}{% if page.lang == 'en' %}{% assign en = true %}{% endif %}
+{% assign provider = site.data.weak_field_tencent %}
+{% assign using_feishu = false %}
+{% assign feishu = site.data.weak_field_feishu %}
+{% if feishu.view_url and feishu.view_url != empty and feishu.form_url and feishu.form_url != empty %}
+  {% assign provider = feishu %}
+  {% assign using_feishu = true %}
+{% endif %}
+<div class="weak-booking">
+  <div class="weak-top">
+    <div class="weak-summary">
+      <h1>{{ page.heading | default: page.title | escape }}</h1>
+      {{ content }}
+    </div>
+    {% if provider.form_url and provider.form_url != empty %}
+    <section id="booking-form" class="weak-form" aria-labelledby="booking-form-title">
+      <div class="weak-heading weak-form-heading">
+        <h2 id="booking-form-title">{% if using_feishu %}{% if en %}Book without signing in{% else %}免登录预约{% endif %}{% elsif en %}Booking form{% else %}填写预约{% endif %}</h2>
+        <a href="{{ provider.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open full form{% else %}全页填写{% endif %}</a>
+      </div>
+      <iframe class="weak-form-frame" title="{% if en %}Scrollable equipment booking form{% else %}微弱磁场测量系统预约表单，可滚动填写{% endif %}" src="{{ provider.form_embed_url | default: provider.form_url | escape }}" referrerpolicy="no-referrer"></iframe>
+    </section>
+    {% endif %}
+  </div>
+  {% if provider.view_url and provider.view_url != empty %}
+  <section class="weak-month" aria-labelledby="booking-month">
+    <div class="weak-heading">
+      <h2 id="booking-month">{% if en %}Booking calendar{% else %}预约日历{% endif %}</h2>
+      <a href="{{ provider.view_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open calendar in a new tab{% else %}单独打开日历{% endif %}</a>
+    </div>
+    <p>{% if en %}All times are Beijing time (UTC+8). Contact the administrator to change or cancel a booking.{% else %}所有时段均为北京时间。改期或取消请联系管理员。{% endif %}</p>
+    {% assign month_src = provider.embed_url %}
+    {% if using_feishu %}{% assign month_src = provider.embed_url | default: provider.view_url %}{% endif %}
+    {% if month_src and month_src != empty %}
+    <iframe class="weak-month-frame" title="{% if en %}Monthly equipment availability{% else %}微弱磁场测量系统月历{% endif %}" src="{{ month_src | escape }}" referrerpolicy="no-referrer" allowfullscreen></iframe>
+    {% endif %}
+  </section>
+  {% else %}
+  <p>{% if en %}The booking calendar is temporarily unavailable.{% else %}预约日历暂时无法打开。{% endif %}</p>
+  {% endif %}
+</div>
+<style>
+  main > .container:has(.weak-booking) {
+    width: calc(100% - clamp(24px, 4%, 80px));
+    max-width: 1680px;
+  }
+  .weak-booking { container: weak-booking / inline-size; margin: 1.25rem 0 2rem; }
+  .weak-top { display: grid; gap: 1.25rem 2rem; align-items: start; }
+  .weak-summary h1 {
+    margin: .25rem 0 1rem;
+    font-size: clamp(1.95rem, 3.4vw, 3rem);
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  .weak-summary p { margin: .5rem 0; }
+  .weak-booking a { color: #315766; text-decoration: underline; text-underline-offset: .16em; }
+  .weak-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
+  .weak-heading h2 { margin: 0; font-size: 1.4rem; line-height: 1.3; font-weight: 600; }
+  .weak-form {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #d6dfe3;
+    border-radius: .45rem;
+    background: #fff;
+  }
+  .weak-form-heading { padding: .55rem .8rem; border-bottom: 1px solid #d6dfe3; }
+  .weak-form-heading h2 { font-size: 1.05rem; }
+  .weak-form-heading a { font-size: .95rem; }
+  .weak-booking iframe { display: block; box-sizing: border-box; width: 100%; }
+  .weak-form-frame { height: 232px; border: 0; }
+  .weak-month { margin-top: 1.4rem; }
+  .weak-month p { margin: .55rem 0 .85rem; }
+  .weak-month-frame { height: max(980px, 94vh); border: 1px solid #d6dfe3; border-radius: .4rem; }
+  @container weak-booking (min-width: 46rem) {
+    .weak-top { grid-template-columns: minmax(0, 1fr) minmax(21rem, min(43%, 32rem)); }
+  }
+  @media (max-width: 600px) {
+    main > .container:has(.weak-booking) { width: calc(100% - 16px); }
+    .weak-month-frame { height: max(850px, 96svh); }
+  }
+</style>
