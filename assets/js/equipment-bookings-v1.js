@@ -89,7 +89,7 @@ function createCloudBookingClient(){
  return async function callFunction(data,signal){
   let token;
   try{token=await bearer()}catch{
-   const error=Error(tr('未能连接国内预约服务，此操作尚未提交。可稍后重试或通过邮件申请。','Could not connect to the booking service. This request was not submitted. Try again later or request by email.'));
+   const error=Error(tr('未能连接国内预约服务，此操作尚未提交。请稍后重试。','Could not connect to the booking service. This request was not submitted. Please try again later.'));
    error.beforeSubmit=true;throw error;
   }
   const response=await fetch(origin+'/v1/functions/'+fn,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal});
@@ -124,9 +124,9 @@ async function api(data){
  } catch(error) {
   if(error.beforeSubmit)throw error;
   if(changesBooking && (!error.status || error.status>=500)){
-   throw Error(tr('操作结果尚未确认。请先用预约时段和预约码核实，亦可邮件联系管理员再决定是否重试。','The result is unconfirmed. Verify the booking with its time and code, or contact the administrator before retrying.'));
+   throw Error(tr('操作结果尚未确认。请先用预约时段和预约码查询，再决定是否重试。','The result is unconfirmed. Check the booking with its time and code before retrying.'));
   }
-  if(!error.status)throw Error(tr('预约管理服务未响应，可稍后重试或邮件联系管理员。','The booking management service did not respond. Try again later or email the administrator.'));
+  if(!error.status)throw Error(tr('预约管理服务未响应，请稍后重试。','The booking management service did not respond. Please try again later.'));
   throw error;
  } finally {clearTimeout(timeout)}
 }
@@ -138,7 +138,7 @@ function submit(form,fn){
  form.addEventListener('submit',async ev=>{ev.preventDefault();const b=ev.submitter||form.querySelector('button');b.disabled=true;
  if(form===entry)el('receipt').textContent='';
  try{await fn()}catch(e){
-  if(form===entry){el('email-request').open=true;showReceipt(e.message,true);}
+  if(form===entry)showReceipt(e.message,true);
   else note(e.message,true,dialog.open);
  }finally{b.disabled=false}});
 }
@@ -148,36 +148,6 @@ function showReceipt(text,error=false){
  receipt.textContent=text;
  receipt.focus();
 }
-function emailRequest(){
- const fields=entry.elements;
- for(const key of ['day','start','end','owner']){
-  if(!fields[key].reportValidity())return null;
- }
- const owner=fields.owner.value.trim();
- if(!owner||fields.start.value>=fields.end.value){
-  el('mail-status').textContent=tr('请填写姓名，并确保结束时间晚于开始时间。','Enter a name and an end time later than the start time.');
-  return null;
- }
- const period=fields.day.value+' '+fields.start.value+'–'+fields.end.value;
- const subject=tr('设备预约申请','Equipment booking request')+' · '+names[device]+' · '+fields.day.value;
- const body=tr('设备：','Equipment: ')+names[device]+'\n'+tr('时段（北京时间）：','Time (Beijing time): ')+period+'\n'+tr('预约人：','Name: ')+owner+'\n\n'+tr('请核对此时段是否已有我的预约。如尚未登记，请回复确认能否预约。','Please check whether my booking already exists for this time. If not, please confirm whether it can be booked.');
- return {subject,body,address:el('mail-link').dataset.address};
-}
-el('mail-link').addEventListener('click',event=>{
- const draft=emailRequest();
- if(!draft){event.preventDefault();return}
- const {subject,body,address}=draft;
- event.currentTarget.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
- el('mail-status').textContent=tr('请在邮件应用中发送申请；未打开草稿时可复制申请内容。','Send the draft in your email app. If it does not open, copy the request.');
-});
-el('copy-request').onclick=async()=>{
- const draft=emailRequest();if(!draft)return;
- const {subject,body,address}=draft;
- const text=tr('收件人：','To: ')+address+'\n'+tr('主题：','Subject: ')+subject+'\n\n'+body;
- const field=el('mail-text'),status=el('mail-status');
- try{await navigator.clipboard.writeText(text);field.hidden=true;status.textContent=tr('已复制，可粘贴到邮件中发送给管理员。','Copied. Paste the request into your email and send it to the administrator.');}
- catch{field.value=text;field.hidden=false;field.focus();field.select();status.textContent=tr('请手动复制下方已选中的内容。','Copy the selected request below.');}
-};
 function ownerLabel(row){return row.owner||tr('姓名未记录','Name not recorded')}
 function logout(){clearTimeout(expiry);admin='';el('management').replaceChildren();el('admin-login').hidden=false;if(dialog.open)dialog.close()}
 function openBooking(row,asAdmin){
