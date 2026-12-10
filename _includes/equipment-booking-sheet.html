@@ -1,0 +1,51 @@
+{% assign sheet_en = false %}{% if page.lang == 'en' %}{% assign sheet_en = true %}{% endif %}
+<section id="mags-sheet" data-device="{{ include.device | escape }}" data-lang="{{ page.lang | escape }}"
+  data-live="{% if site.booking_backend == 'cloudbase' and site.booking_sheet_live == true %}true{% else %}false{% endif %}"
+  data-cloud-env="{{ site.booking_cloudbase_env | escape }}" data-cloud-function="{{ site.booking_cloudbase_function | default: 'equipment-booking' | escape }}"
+  data-cloud-public-key="{{ site.booking_cloudbase_publishable_key | escape }}" data-snapshot-url="{{ '/assets/data/equipment-occupancy.json' | relative_url | escape }}">
+  <div class="ms-toolbar">
+    <label {% if include.device %}hidden{% endif %}>{% if sheet_en %}Equipment{% else %}设备{% endif %}<select id="ms-device" class="browser-default"></select></label>
+    <label>{% if sheet_en %}Month{% else %}月份{% endif %}<input id="ms-month" type="month" required></label>
+    <button id="ms-refresh" type="button">{% if sheet_en %}Refresh{% else %}刷新{% endif %}</button>
+    <span class="ms-zone">{% if sheet_en %}Beijing time (UTC+8){% else %}北京时间（UTC+8）{% endif %}</span>
+  </div>
+  <p id="ms-mode" class="ms-notice" hidden></p>
+  <form id="ms-new">
+    <div class="ms-scroll" role="region" tabindex="0" aria-label="{% if sheet_en %}Equipment booking sheet{% else %}设备预约表{% endif %}">
+      <table class="ms-table">
+        <caption id="ms-caption"></caption>
+        <thead><tr>
+          <th scope="col">{% if sheet_en %}Date{% else %}日期{% endif %}</th>
+          <th scope="col">{% if sheet_en %}Start{% else %}开始{% endif %}</th>
+          <th scope="col">{% if sheet_en %}End{% else %}结束{% endif %}</th>
+          <th scope="col">{% if sheet_en %}Booked by{% else %}预约人{% endif %}</th>
+          <th scope="col">{% if sheet_en %}Action{% else %}操作{% endif %}</th>
+        </tr></thead>
+        <tbody id="ms-rows"></tbody>
+        <tfoot><tr>
+          <td><input type="date" name="day" required aria-label="{% if sheet_en %}New booking date{% else %}新预约日期{% endif %}"></td>
+          <td><input type="time" name="start" step="60" required aria-label="{% if sheet_en %}Start time{% else %}开始时间{% endif %}"></td>
+          <td><input type="time" name="end" step="60" required aria-label="{% if sheet_en %}End time{% else %}结束时间{% endif %}"></td>
+          <td><input type="text" name="owner" maxlength="80" required aria-label="{% if sheet_en %}Name{% else %}预约人姓名{% endif %}" placeholder="{% if sheet_en %}Name{% else %}填写姓名{% endif %}" aria-describedby="ms-name-hint"></td>
+          <td><button id="ms-reserve" type="submit" disabled>{% if sheet_en %}Book{% else %}预约{% endif %}</button></td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </form>
+  <p id="ms-name-hint" class="ms-hint">{% if sheet_en %}Students from other groups: enter your name and your supervisor’s name.{% else %}外团队学生请填写「学生姓名 + 导师姓名」。{% endif %}</p>
+  <p id="ms-status" role="status" aria-live="polite"></p>
+  <p id="ms-receipt" role="status" aria-live="polite" tabindex="-1"></p>
+  <button type="button" id="ms-admin" hidden>{% if sheet_en %}Administrator sign-in{% else %}管理员登录{% endif %}</button>
+  <dialog id="ms-dialog" aria-labelledby="ms-dialog-title">
+    <div class="ms-dialog-head"><h3 id="ms-dialog-title"></h3><button type="button" id="ms-close">{% if sheet_en %}Close{% else %}关闭{% endif %}</button></div>
+    <p id="ms-detail"></p>
+    <form id="ms-private"><div id="ms-fields"></div>
+      <div class="ms-buttons"><button id="ms-confirm" type="submit"></button><button id="ms-cancel" type="button" hidden>{% if sheet_en %}Cancel booking{% else %}取消预约{% endif %}</button></div>
+    </form>
+    <p id="ms-dialog-status" role="status" aria-live="polite"></p>
+  </dialog>
+  <noscript>{% if sheet_en %}Enable JavaScript to load the booking sheet.{% else %}请启用 JavaScript 以加载预约表。{% endif %}</noscript>
+</section>
+<link rel="stylesheet" href="{{ '/assets/css/booking-sheet.css' | relative_url }}">
+<script src="{{ '/assets/js/booking-sheet-client.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/booking-sheet.js' | relative_url }}" defer></script>

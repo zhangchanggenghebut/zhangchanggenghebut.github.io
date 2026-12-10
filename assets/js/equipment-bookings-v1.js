@@ -9,7 +9,7 @@ const tr=(zh,en)=>english?en:zh;
 const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3',vibrometer:tr('激光测振仪','Laser vibrometer'),sps:tr('等离子火花烧结（SPS）装置','Spark Plasma Sintering (SPS) System'),ppms:'PPMS DynaCool','weak-field':tr('微弱磁场测量系统','Ultra-Weak Magnetic Field Sensing System')};
 const base=root.dataset.bookingApi;
 const mainland=root.dataset.provider==='cloudbase';
-const cloud=mainland?createCloudBookingClient():null;
+const cloud=mainland?window.createMagsCloudBookingClient(root,tr):null;
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');
 let slots=[],selected=null,token='',admin='',expiry=0,dayFilter='';
@@ -49,58 +49,6 @@ const englishErrors={
   "时段冲突或记录已更新，请刷新。": "Time slot conflict or booking changed. Please refresh.",
   "服务暂时不可用，请重试。": "The service is temporarily unavailable. Please try again."
 };
-// CloudBase standard HTTP API. Only the public environment configuration is embedded.
-// https://docs.cloudbase.net/http-api/auth/auth-sign-in-anonymously
-// https://docs.cloudbase.net/http-api/functions/functions-post
-function createCloudBookingClient(){
- const env=root.dataset.cloudEnv||'', fn=root.dataset.cloudFunction||'equipment-booking';
- const valid=/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(env)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,59}$/.test(fn);
- const origin='https://'+env+'.api.tcloudbasegateway.com';
- let identity='',access='',expires=0,pendingLogin=null;
- function deviceId(){
-  if(identity)return identity;
-  const storageKey='mags:cloudbase:device:'+env;
-  try{identity=localStorage.getItem(storageKey)||''}catch{}
-  if(!/^[a-f0-9-]{36}$/.test(identity)){
-   identity=crypto.randomUUID();
-   try{localStorage.setItem(storageKey,identity)}catch{}
-  }
-  return identity;
- }
- async function signIn(){
-  if(!valid)throw Error('Invalid CloudBase configuration');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
-  try{
-   const headers={'Content-Type':'application/json','x-device-id':deviceId()};
-   if(root.dataset.cloudPublicKey)headers.Authorization='Bearer '+root.dataset.cloudPublicKey;
-   const response=await fetch(origin+'/auth/v1/signin/anonymously',{method:'POST',headers,body:'{}',credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal});
-   const auth=await response.json();
-   if(!response.ok||typeof auth.access_token!=='string'||!auth.access_token)throw Error('Anonymous login failed');
-   access=auth.access_token;
-   expires=Date.now()+Math.max(0,(Number(auth.expires_in)||300)-30)*1000;
-   return access;
-  }finally{clearTimeout(timer)}
- }
- async function bearer(){
-  if(access&&Date.now()<expires)return access;
-  if(!pendingLogin)pendingLogin=signIn().finally(()=>{pendingLogin=null});
-  return pendingLogin;
- }
- return async function callFunction(data,signal){
-  let token;
-  try{token=await bearer()}catch{
-   const error=Error(tr('未能连接国内预约服务，此操作尚未提交。请稍后重试。','Could not connect to the booking service. This request was not submitted. Please try again later.'));
-   error.beforeSubmit=true;throw error;
-  }
-  const response=await fetch(origin+'/v1/functions/'+fn,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal});
-  if(response.status===401&&access===token){access='';expires=0}
-  if(!response.ok){const error=Error(tr('国内预约服务未能处理请求。','The booking service could not process the request.'));error.status=response.status;throw error}
-  const wire=await response.json();
-  const packet=[wire,wire?.data,wire?.result].find(item=>Number.isInteger(item?.status)&&item.status>=200&&item.status<600&&item.body&&typeof item.body==='object');
-  if(!packet)throw Error('Invalid cloud function response');
-  return packet;
- };
-}
 async function api(data){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),12000);

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <meta name="robots" content="noindex">
+  <title>{{ page.title | escape }} · MAGS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #23333b; font-family: system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 66rem); margin: 0 auto; padding: 1.1rem 0 3rem; }
+    nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: clamp(2rem, 6vw, 4rem); font-size: .95rem; }
+    a { color: #375566; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+    h1 { margin: .3rem 0 0; font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 670; letter-spacing: -.035em; }
+  </style>
+</head>
+<body><main>
+  <nav aria-label="{% if page.lang == 'en' %}Navigation{% else %}页面导航{% endif %}">
+    {% if page.lang == 'en' %}<a href="https://zhangchanggenghebut.github.io/instruments-en">MAGS · Testing services</a><a id="sheet-language" href="{{ '/sheet.html' | relative_url }}" lang="zh-CN">中文</a>
+    {% else %}<a href="https://zhangchanggenghebut.github.io/instruments">MAGS · 测试服务</a><a id="sheet-language" href="{{ '/sheet-en.html' | relative_url }}" lang="en">English</a>{% endif %}
+  </nav>
+  <h1>{{ page.title | escape }}</h1>
+  {{ content }}
+</main></body>
+</html>

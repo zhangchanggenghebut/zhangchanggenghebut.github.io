@@ -1,0 +1,35 @@
+#mags-sheet{--ink:#26343c;--line:#d6dfe3;--accent:#315766;max-width:66rem;margin:1.5rem auto;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+#mags-sheet [hidden]{display:none!important}
+#mags-sheet .ms-toolbar,#mags-sheet .ms-dialog-head,#mags-sheet .ms-buttons{display:flex;align-items:end;flex-wrap:wrap;gap:.65rem 1rem}
+#mags-sheet .ms-toolbar label,#mags-sheet #ms-fields label{display:grid;gap:.25rem;color:inherit;font-size:.94rem}
+#mags-sheet :is(input,select,button){box-sizing:border-box;margin:0;height:2.55rem;min-width:0;padding:.35rem .55rem;border:1px solid #aabac2;border-radius:.3rem;background:#fff;color:var(--ink);font:inherit;box-shadow:none}
+#mags-sheet select{display:block;max-width:100%;width:auto}
+#mags-sheet button{width:auto;height:auto;min-height:2.55rem;cursor:pointer}
+#mags-sheet button:disabled{opacity:.55;cursor:default}
+#mags-sheet :is(button:enabled,select):hover{border-color:var(--accent)}
+#mags-sheet :is(input,select,button):focus-visible,#mags-sheet .ms-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#mags-sheet .ms-zone,#mags-sheet .ms-hint,#ms-status{color:#52636d;font-size:.93rem}
+#mags-sheet .ms-zone{align-self:center;margin-left:auto}
+#mags-sheet .ms-notice{background:#f3f5f6;border-left:3px solid #8c9ea7;padding:.6rem .85rem}
+#mags-sheet .ms-scroll{max-width:100%;overflow-x:auto;margin-top:1rem}
+#mags-sheet .ms-table{width:100%;min-width:42rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#mags-sheet .ms-table caption{text-align:left;color:var(--ink);font-size:1.15rem;font-weight:650;padding:.3rem .55rem .55rem}
+#mags-sheet .ms-table :is(th,td){text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:.6rem .5rem}
+#mags-sheet .ms-table th{font-size:.9rem;font-weight:600;background:#f4f6f7;border-top:1px solid var(--line)}
+#mags-sheet .ms-table td:nth-child(4){overflow-wrap:anywhere}
+#mags-sheet .ms-table tfoot input{width:100%}
+#mags-sheet .ms-table tfoot{background:#f8fafb}
+#mags-sheet :is(#ms-reserve,#ms-confirm){color:#fff;background:var(--accent);border-color:var(--accent)}
+#mags-sheet .ms-empty{color:#52636d}
+#mags-sheet .ms-hint{margin:.45rem 0}
+#mags-sheet #ms-admin{margin-top:.35rem}
+#mags-sheet #ms-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(30rem,94vw);height:fit-content;max-height:85vh;overflow:auto;color:var(--ink);background:#fff;padding:1.25rem;border:1px solid var(--line);border-radius:.6rem}
+#mags-sheet #ms-dialog::backdrop{background:#1d2e3a66}
+#mags-sheet .ms-dialog-head{justify-content:space-between;align-items:center}
+#mags-sheet .ms-dialog-head h3{margin:0;font-size:1.25rem;color:inherit}
+#mags-sheet #ms-fields{display:grid;gap:.75rem}
+#mags-sheet #ms-fields input{width:100%}
+#mags-sheet .ms-buttons{margin-top:1rem}
+#mags-sheet #ms-dialog-status,#mags-sheet .ms-error{color:#973d2e}
+#mags-sheet #ms-receipt:empty,#mags-sheet #ms-status:empty{display:none}
+@media(max-width:580px){#mags-sheet .ms-toolbar{align-items:end;gap:.5rem}#mags-sheet .ms-toolbar label:first-child{max-width:100%;width:100%}#mags-sheet .ms-zone{margin-left:0}#mags-sheet .ms-table :is(th,td){padding:.45rem .35rem}}
