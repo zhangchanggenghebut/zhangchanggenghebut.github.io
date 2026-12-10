@@ -1,0 +1,57 @@
+---
+layout: null
+---
+{% assign en = false %}{% if page.lang == 'en' %}{% assign en = true %}{% endif %}
+{% assign instrument = site.data.testing_services.instruments | where: 'id', 'weak-field' | first %}
+{% assign cal = site.data.weak_field_feishu.view_url %}
+{% assign live = false %}{% if page.preview != true and site.weak_field_booking_endpoint and site.weak_field_booking_endpoint != empty %}{% assign live = true %}{% endif %}
+<!doctype html>
+<html lang="{{ page.lang | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  {% unless live %}<meta name="robots" content="noindex,nofollow">{% endunless %}
+  <title>{{ page.title | escape }}{% unless live %}{% if en %} · Layout preview{% else %} · 布局预览{% endif %}{% endunless %} | MAGS</title>
+  <link rel="stylesheet" href="{{ '/assets/css/weak-field-native.css' | relative_url }}">
+  <script src="{{ '/assets/js/weak-field-native.js' | relative_url }}" defer></script>
+</head>
+<body>
+  <header class="site-head">
+    <a href="{% if en %}{{ '/' | relative_url }}{% else %}{{ '/home-zh.html' | relative_url }}{% endif %}" class="identity">MAGS <span>{% if en %}Magnetic Measurement and Sensing Research Center{% else %}磁测量与传感研究中心{% endif %}</span></a>
+    {% if page.preview %}<a class="language" hreflang="{% if en %}zh-CN{% else %}en{% endif %}" href="{% if en %}{{ '/weak-field-booking-preview.html' | relative_url }}{% else %}{{ '/weak-field-booking-preview-en.html' | relative_url }}{% endif %}">{% if en %}中文{% else %}English{% endif %}</a>{% endif %}
+  </header>
+  <main>
+    <section class="booking" aria-labelledby="booking-title">
+      <div class="intro">
+        <h1 id="booking-title">{{ page.title | escape }}</h1>
+        <p>{% if en %}Book the complete system for {{ instrument.fee }} CNY per hour.{% else %}整套系统预约，{{ instrument.fee }} 元/小时。{% endif %}</p>
+        <p><a href="{% if en %}{{ '/ultra-weak-magnetic-field-sensing-en.html' | relative_url }}{% else %}{{ '/ultra-weak-magnetic-field-sensing.html' | relative_url }}{% endif %}">{% if en %}Equipment details{% else %}查看设备配置{% endif %}</a></p>
+      </div>
+      <div class="panel" id="booking-form">
+        <h2>{% if en %}Book without signing in{% else %}免登录预约{% endif %}</h2>
+        {% unless live %}<p class="preview">{% if en %}Layout preview. Entries stay in your browser. <a href="{{ '/calendar_weak_field-en.html#booking-form' | relative_url }}">Use the live booking page</a>.{% else %}布局预览，填写内容不会发送。<a href="{{ '/calendar_weak_field.html#booking-form' | relative_url }}">进入正式预约页</a>{% endif %}</p>{% endunless %}
+        <form id="native-form" method="post" autocomplete="off"{% if live %} data-endpoint="{{ site.weak_field_booking_endpoint | escape }}"{% endif %}>
+          <p class="zone" id="time-zone">{% if en %}Beijing time (UTC+8){% else %}北京时间（UTC+8）{% endif %}</p>
+          <div class="fields">
+            <label for="start">{% if en %}Start time{% else %}开始时间{% endif %}<input id="start" type="datetime-local" step="60" aria-describedby="time-zone" required></label>
+            <label for="end">{% if en %}End time{% else %}结束时间{% endif %}<input id="end" type="datetime-local" step="60" aria-describedby="time-zone" required></label>
+            <label for="name">{% if en %}Name{% else %}预约人姓名{% endif %}<input id="name" type="text" maxlength="80" required aria-describedby="name-hint"></label>
+            <label for="phone">{% if en %}Phone number{% else %}联系电话{% endif %}<input id="phone" type="tel" minlength="3" maxlength="40" required></label>
+          </div>
+          <p id="name-hint">{% if en %}Students from other groups should include their supervisor’s name.{% else %}外团队学生请填写学生姓名和导师姓名。{% endif %}</p>
+          <button type="submit" disabled>{% if en %}Submit booking{% else %}提交预约{% endif %}</button>
+          <p id="result" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    {% if cal and cal != empty %}
+    <section class="calendar" aria-labelledby="calendar-title">
+      <div class="calendar-head"><h2 id="calendar-title">{% if en %}Booking calendar{% else %}预约日历{% endif %}</h2><a href="{{ cal | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open calendar in a new tab{% else %}单独打开日历{% endif %}</a></div>
+      <p>{% if en %}Beijing time (UTC+8). To change or cancel a booking, contact the administrator.{% else %}时段均为北京时间。改期或取消请联系管理员。{% endif %}</p>
+      <iframe title="{% if en %}Monthly availability{% else %}整月预约情况{% endif %}" src="{{ cal | escape }}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
