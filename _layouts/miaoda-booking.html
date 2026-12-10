@@ -1,51 +1,14 @@
 ---
-layout: null
+layout: page
 ---
-{%- assign lang = 'zh' -%}
-{%- assign alternate_lang = 'en' -%}
-{%- if page.lang == 'en' -%}
-  {%- assign lang = 'en' -%}
-  {%- assign alternate_lang = 'zh' -%}
-{%- endif -%}
-{%- assign instrument = site.data.testing_services.instruments | where: 'id', page.equipment | first -%}
-{%- assign unit = instrument.fee_unit | default: 'per_sample' -%}
-{%- assign editions = site.data.page_editions[page.edition] -%}
-{%- assign base = site.data.miaoda_booking.app_url -%}
-{%- assign separator = '?' -%}{%- if base contains '?' -%}{%- assign separator = '&' -%}{%- endif -%}
-{%- capture app_url -%}{{ base }}{{ separator }}equipment={{ page.equipment | url_encode }}&lang={{ lang }}{%- endcapture -%}
-<!doctype html>
-<html lang="{{ page.lang | escape }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>{{ page.title | escape }} · MAGS</title>
-  <link rel="icon" href="{{ '/assets/res/mags.ico' | relative_url }}">
-  <link rel="alternate" hreflang="en" href="{{ editions.en | append: '.html' | absolute_url | escape }}">
-  <link rel="alternate" hreflang="zh-CN" href="{{ editions.zh | append: '.html' | absolute_url | escape }}">
-  <link rel="stylesheet" href="{{ '/assets/css/miaoda-booking.css' | relative_url }}">
-  <script defer src="{{ '/assets/js/miaoda-booking-frame.js' | relative_url }}"></script>
-</head>
-<body>
-  <header class="site-bar">
-    <a href="{% if lang == 'en' %}{{ '/' | relative_url }}{% else %}{{ '/home-zh.html' | relative_url }}{% endif %}"><strong>MAGS</strong><span>{% if lang == 'en' %}Magnetic Measurement and Sensing Research Center{% else %}磁测量与传感研究中心{% endif %}</span></a>
-    <a href="{{ editions[alternate_lang] | append: '.html' | relative_url | escape }}" hreflang="{% if lang == 'en' %}zh-CN{% else %}en{% endif %}">{% if lang == 'en' %}中文{% else %}English{% endif %}</a>
-  </header>
-  <main>
-    <header class="equipment">
-      <h1>{{ page.title | escape }}</h1>
-      <div class="meta">
-        <span class="fee">{{ instrument.fee }} {{ site.data.testing_services.labels[lang][unit] | escape }}</span>
-        <span>{% if lang == 'en' %}No login required · Beijing time (UTC+8){% else %}免登录预约 · 北京时间（UTC+8）{% endif %}</span>
-        <a href="{{ instrument.details[lang] | relative_url | escape }}">{% if lang == 'en' %}Equipment details{% else %}设备详情{% endif %}</a>
-        {% if base and base != empty %}<a href="{{ app_url | escape }}" target="_blank" rel="noopener noreferrer">{% if lang == 'en' %}Open booking in a new tab{% else %}单独打开预约{% endif %}</a>{% endif %}
-      </div>
-    </header>
-    {% if base and base != empty %}
-    <iframe id="booking-app" title="{% if lang == 'en' %}Booking form and monthly calendar{% else %}预约表单与月历{% endif %}" src="{{ app_url | append: '&embed=1' | escape }}" referrerpolicy="no-referrer"></iframe>
-    {% else %}
-    <p role="status">{% if lang == 'en' %}The booking service is currently unavailable.{% else %}预约服务暂时无法打开。{% endif %}</p>
-    {% endif %}
-  </main>
-</body>
-</html>
+{% assign instrument = site.data.testing_services.instruments | where: 'id', page.equipment | first %}
+{% if page.lang == 'en' %}
+<p><a href="{{ instrument.details.en | relative_url | escape }}">Equipment details</a></p>
+{% else %}
+<p><a href="{{ instrument.details.zh | relative_url | escape }}">设备详情</a></p>
+{% endif %}
+{% if instrument.fee %}
+{% include instrument-usage-fee.html device=page.equipment %}
+{% endif %}
+{% include sps-cloud-booking.html device=page.equipment %}
+{{ content }}
