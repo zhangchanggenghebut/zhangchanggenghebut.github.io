@@ -12,18 +12,25 @@ from urllib.parse import urlsplit
 
 from authorize import OutlookAuth
 from booking import BookingService
-from devices import DEVICE_IDS
+from devices import DEVICE_IDS, configured_devices
 from graph_client import GraphClient
 
 ROUTE = "/v1/bookings"
 
 
 def load_mapping(path):
-    mapping = json.loads(Path(path).read_text(encoding="utf-8"))
-    if (not isinstance(mapping, dict) or set(mapping) != set(DEVICE_IDS)
+    def unique_keys(pairs):
+        mapping = dict(pairs)
+        if len(mapping) != len(pairs):
+            raise ValueError("Duplicate equipment key in the calendar map.")
+        return mapping
+
+    devices = configured_devices()
+    mapping = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if (not isinstance(mapping, dict) or set(mapping) != set(devices)
             or any(not isinstance(v, str) or not v.strip() for v in mapping.values())
-            or len(set(mapping.values())) != len(DEVICE_IDS)):
-        raise ValueError("Map the seven instruments to seven distinct Outlook calendar IDs.")
+            or len(set(mapping.values())) != len(devices)):
+        raise ValueError("Map every configured instrument to a distinct Outlook calendar ID.")
     return mapping
 
 

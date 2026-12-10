@@ -15,7 +15,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import UUID
 
-from devices import DEVICE_IDS
+from devices import configured_devices
 
 
 AUTHORITY = "https://login.microsoftonline.com/consumers/oauth2/v2.0/"
@@ -182,7 +182,7 @@ class OutlookAuth:
         if not isinstance(code, str) or not code.isascii() or not code.replace("-", "").isalnum():
             raise AuthError("Microsoft returned an invalid user code.")
         print("On your own browser, open https://microsoft.com/devicelogin and enter", code,
-              "\nSign in with the Outlook.com account that owns the seven equipment calendars."
+              "\nSign in with the Outlook.com account that owns the configured equipment calendars."
               "\nMicrosoft grants calendar read/write permission for the account. The booking service"
               " will use only the seven IDs in its local calendar map.", file=sys.stderr)
         expires = time.monotonic() + int(response["expires_in"])
@@ -202,8 +202,17 @@ class OutlookAuth:
             return
         raise AuthError("Microsoft sign-in expired. Run login again when ready.")
 
-    def calendars(self, *, equipment_only=False):
+    def calendars(self, *, equipment_only=False, owned_only=False):
         url = GRAPH + "me/calendars?$select=id,name,canEdit,isDefaultCalendar"
+        signed_in_owner = None
+        if owned_only:
+            metadata = _request(Request(GRAPH + "me/calendar?$select=owner", headers={
+                "Authorization": "Bearer " + self.access_token(), "Accept": "application/json"}))
+            owner = metadata.get("owner") or {}
+            if not isinstance(owner.get("address"), str) or not owner["address"].strip():
+                raise AuthError("Could not verify the owner of the default Outlook calendar.")
+            signed_in_owner = owner["address"].strip().casefold()
+            url += ",owner"
         visited = set()
         while url:
             parsed = urlsplit(url)
@@ -218,12 +227,17 @@ class OutlookAuth:
             for item in page["value"]:
                 if equipment_only and item.get("isDefaultCalendar"):
                     continue
+                if owned_only:
+                    address = (item.get("owner") or {}).get("address")
+                    if (item.get("isDefaultCalendar") is not False
+                            or not isinstance(address, str) or address.strip().casefold() != signed_in_owner):
+                        continue
                 if item.get("canEdit") and isinstance(item.get("id"), str):
                     yield {"name": item.get("name"), "id": item["id"]}
             url = page.get("@odata.nextLink")
 
 
-def _mapping_from_names(path):
+def _mapping_from_names(path, devices):
     def distinct_keys(pairs):
         result = dict(pairs)
         if len(result) != len(pairs):
@@ -233,15 +247,19 @@ def _mapping_from_names(path):
         names = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=distinct_keys)
     except (OSError, ValueError, UnicodeError):
         raise AuthError("OUTLOOK_CALENDAR_NAMES must point to a readable JSON file.") from None
-    if (not isinstance(names, dict) or set(names) != set(DEVICE_IDS)
+    if (not isinstance(names, dict) or set(names) != set(devices)
             or any(not isinstance(name, str) or not name.strip() for name in names.values())
-            or len(set(names.values())) != len(DEVICE_IDS)):
-        raise AuthError("Provide one distinct calendar display name for each of the seven equipment IDs.")
+            or len(set(names.values())) != len(devices)):
+        raise AuthError("Provide one distinct calendar display name for each configured equipment ID.")
     return names
 
 
 def make_mapping(auth, names_path, output_path):
-    names = _mapping_from_names(names_path)
+    try:
+        devices = configured_devices()
+    except ValueError as error:
+        raise AuthError(str(error)) from None
+    names = _mapping_from_names(names_path, devices)
     output = Path(output_path)
     if not output.is_absolute() or not output.name:
         raise AuthError("OUTLOOK_CALENDAR_MAP must be an absolute path in a private directory.")
@@ -254,16 +272,16 @@ def make_mapping(auth, names_path, output_path):
     if os.path.lexists(output):
         raise AuthError("OUTLOOK_CALENDAR_MAP already exists. Choose a new private path for a new mapping.")
     wanted = {name: set() for name in names.values()}
-    for item in auth.calendars(equipment_only=True):
+    for item in auth.calendars(equipment_only=True, owned_only=len(devices) == 1):
         if item["name"] in wanted:
             wanted[item["name"]].add(item["id"])
     mapping = {}
-    for device in DEVICE_IDS:
+    for device in devices:
         matches = wanted[names[device]]
         if len(matches) != 1:
             raise AuthError(f"{device}: expected exactly one editable non-default Outlook calendar with this name.")
         mapping[device] = next(iter(matches))
-    if len(set(mapping.values())) != len(DEVICE_IDS):
+    if len(set(mapping.values())) != len(devices):
         raise AuthError("Each equipment calendar must have its own Outlook ID.")
     # link(2) creates the destination without clobbering an existing map, even if
     # another administrator finishes the same setup concurrently.
@@ -295,11 +313,11 @@ def main():
         auth = OutlookAuth.from_env()
         if command == "login":
             auth.login()
-            print("Microsoft authorized the account. Run authorize.py map to match the seven equipment calendars.")
+            print("Microsoft authorized the account. Run authorize.py map to match the configured equipment calendars.")
         elif command == "map":
             make_mapping(auth, os.environ.get("OUTLOOK_CALENDAR_NAMES", ""),
                          os.environ.get("OUTLOOK_CALENDAR_MAP", ""))
-            print("Matched the seven equipment calendars and saved their IDs privately.")
+            print("Matched the configured equipment calendars and saved their IDs privately.")
         else:
             print(json.dumps(list(auth.calendars()), ensure_ascii=False, indent=2))
     except (AuthError, OSError) as exc:
