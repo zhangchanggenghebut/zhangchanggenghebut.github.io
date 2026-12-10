@@ -7,10 +7,11 @@ const device=root.dataset.device;
 const english=root.dataset.language==='en';
 const tr=(zh,en)=>english?en:zh;
 const names={evico:'Evico',rotating:tr("旋转磁化测量仪","Rotating magnetization tester"),nanomoke:'NanoMOKE3',vibrometer:tr('激光测振仪','Laser vibrometer'),sps:tr('等离子火花烧结（SPS）装置','Spark Plasma Sintering (SPS) System'),ppms:'PPMS DynaCool','weak-field':tr('微弱磁场测量系统','Ultra-Weak Magnetic Field Sensing System')};
-const base='https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings';
+const base=root.dataset.bookingApi;
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dialog=el('dialog'),entry=el('new'),edit=el('edit'),month=el('month');
 let slots=[],selected=null,token='',admin='',expiry=0,generation=0,dayFilter='';
+let availability='loading';
 month.value=today.slice(0,7);
 entry.elements.day.value=today;
 function note(msg,err=false,inside=false){
@@ -41,10 +42,33 @@ const englishErrors={
   "服务暂时不可用，请重试。": "The service is temporarily unavailable. Please try again."
 };
 async function api(data,query){
- const resp=await fetch(base+(query?'?'+new URLSearchParams(query):''),data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'}:{cache:'no-store'});
- let body;try{body=await resp.json()}catch{throw Error(tr("预约服务未响应，请稍后刷新。","The booking service did not respond. Please refresh and try again."))}
- if(!resp.ok){const error=Error((english?englishErrors[body.error]:body.error)||tr("操作未完成。","The request could not be completed."));error.status=resp.status;throw error}
- return body;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ const changesBooking=data && ['create','edit','cancel'].includes(data.action);
+ try {
+  const options={cache:'no-store',signal:controller.signal};
+  if(data){
+   options.method='POST';
+   options.headers={'Content-Type':'application/json'};
+   options.body=JSON.stringify(data);
+  }
+  const url=query?base+'?'+new URLSearchParams(query):base;
+  const resp=await fetch(url,options);
+  const body=await resp.json();
+  if(!resp.ok){
+   const message=english?englishErrors[body.error]:body.error;
+   const error=Error(message||tr('操作未完成。','The request could not be completed.'));
+   error.status=resp.status;
+   throw error;
+  }
+  return body;
+ } catch(error) {
+  if(changesBooking && (!error.status || error.status>=500)){
+   throw Error(tr('操作结果尚未确认。请先重新读取预约记录，核对后再决定是否重试。','The result is unconfirmed. Reload the bookings and check the record before trying again.'));
+  }
+  if(!error.status)throw Error(tr('预约服务未响应，请稍后重试。','The booking service did not respond. Please try again.'));
+  throw error;
+ } finally {clearTimeout(timeout)}
 }
 function node(tag,txt){const e=document.createElement(tag);e.textContent=txt;return e}
 function button(txt,fn){const b=node('button',txt);b.type='button';b.onclick=fn;return b}
@@ -52,7 +76,7 @@ function line(txt,b){const row=node('div','');row.className='bk-line';row.append
 function formValues(form){return Object.fromEntries(new FormData(form))}
 function submit(form,fn){
  form.addEventListener('submit',async ev=>{ev.preventDefault();const b=ev.submitter||form.querySelector('button');b.disabled=true;
- try{await fn()}catch(e){note(e.message,true,dialog.open)}finally{b.disabled=false}});
+ try{await fn()}catch(e){note(e.message,true,dialog.open)}finally{b.disabled=form===entry && availability!=='ready'}});
 }
 function logout(){clearTimeout(expiry);admin='';el('management').replaceChildren();el('admin-login').hidden=false;if(dialog.open)dialog.close()}
 function openBooking(row,asAdmin){
@@ -65,6 +89,12 @@ el('close').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{token='';selected=null;edit.reset();el('unlock').reset()});
 function renderSlots(){
  const list=el('slots');list.replaceChildren();
+ if(availability!=='ready'){
+  list.append(node('p',availability==='loading'
+   ?tr('正在读取已预约时段……','Loading booked times…')
+   :tr('暂时无法读取已预约时段，空白日期的可用性未知。','Booked times are unavailable. Blank dates have unknown availability.')));
+  return;
+ }
  if(dayFilter)list.append(button(tr("显示整月","Show full month"),()=>{dayFilter='';calendar();renderSlots()}));
  const visible=slots.filter(x=>!dayFilter||x.day===dayFilter);
  if(!visible.length)list.append(node('p',dayFilter?tr("该日暂无预约。","No bookings on this date."):tr("本月暂无预约。","No bookings this month.")));
@@ -132,9 +162,34 @@ async function adminPanel(){
 }
 async function refresh(){
  const seq=++generation;
- try{const r=await api(null,{month:month.value,device});if(seq!==generation)return;slots=r.items;calendar();renderSlots();el('export').disabled=false;await adminPanel()}
- catch(e){if(seq===generation){el('calendar').replaceChildren();el('slots').replaceChildren();el('export').disabled=true;note(tr("读取失败，请刷新重试。","Could not load bookings. Please refresh. ")+e.message,true)}}
+ const createButton=entry.querySelector('button[type="submit"]');
+ availability='loading';
+ slots=[];
+ calendar();
+ renderSlots();
+ createButton.disabled=true;
+ el('export').disabled=true;
+ el('fallback').hidden=true;
+ try{
+  const result=await api(null,{month:month.value,device});
+  if(seq!==generation)return;
+  if(!Array.isArray(result.items))throw Error('Invalid calendar response');
+  slots=result.items;
+ }catch(error){
+  if(seq!==generation)return;
+  availability='unavailable';
+  renderSlots();
+  el('fallback').hidden=false;
+  return;
+ }
+ availability='ready';
+ calendar();
+ renderSlots();
+ createButton.disabled=false;
+ el('export').disabled=false;
+ try{await adminPanel()}catch(error){if(seq===generation)note(error.message,true)}
 }
+el('retry').onclick=refresh;
 function changeMonth(offset){
  const [year,m]=month.value.split('-').map(Number);
  const date=new Date(year,m-1+offset,1);
@@ -145,7 +200,7 @@ el('prev').onclick=()=>changeMonth(-1);
 el('next').onclick=()=>changeMonth(1);
 el('this-month').onclick=()=>{month.value=today.slice(0,7);month.onchange()};
 month.onchange=()=>{if(!month.value)return;dayFilter='';note('');refresh()};
-submit(entry,async()=>{const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note(tr("预约已保存。请保管好你的 4 位预约码。","Booking saved. Keep your 4-digit booking code."));await refresh()});
+submit(entry,async()=>{if(availability!=='ready')return;const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note(tr("预约已保存。请保管好你的 4 位预约码。","Booking saved. Keep your 4-digit booking code."));await refresh()});
 submit(el('login'),async()=>{const r=await api({action:'admin-login',pin:el('login').elements.pin.value});el('login').reset();admin=r.token;clearTimeout(expiry);expiry=setTimeout(logout,15*60*1000);await adminPanel();note(tr("已进入管理员模式。","Signed in as administrator."))});
 submit(el('unlock'),async()=>{const id=selected.id;const r=await api({action:'unlock',id,pin:el('unlock').elements.pin.value});const row=await api({action:'read',id,token:r.token});if(!dialog.open||selected?.id!==id)return;token=r.token;el('unlock').reset();showDetails(row);note('',false,true)});
 submit(edit,async()=>{const v=formValues(edit);await api({...v,action:'edit',id:selected.id,revision:selected.revision,token});dialog.close();month.value=v.day.slice(0,7);dayFilter='';note(tr("修改已保存。","Changes saved."));await refresh()});

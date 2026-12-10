@@ -1,5 +1,5 @@
 {% assign bookingLabels = site.data.equipment_booking_labels[page.lang] %}
-<section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}" aria-label="{{ bookingLabels.calendar }}">
+<section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}" data-booking-api="{{ site.booking_api_url | default: 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings' | escape }}" aria-label="{{ bookingLabels.calendar }}">
   
   <div class="bk-planner">
     <div class="bk-toolbar">
@@ -16,13 +16,19 @@
   <p id="bk-status" role="status" aria-live="polite"></p>
   <h3>{{ bookingLabels.slots }}</h3>
   <div id="bk-slots"></div>
-  <button type="button" id="bk-export">{{ bookingLabels.exportMonth }}</button>
+  <div id="bk-fallback" hidden>
+    <button type="button" id="bk-retry">{% if page.lang == 'en' %}Retry live bookings{% else %}重新读取预约{% endif %}</button>
+    <p>{% if page.lang == 'en' %}To request a time by email, include the instrument, date, and start and end times (Beijing time). The reservation takes effect after confirmation.{% else %}也可邮件联系管理员，注明设备名称、日期和起止时间（北京时间），收到确认后预约生效。{% endif %}
+      <a href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a>
+    </p>
+  </div>
+  <button type="button" id="bk-export" disabled>{{ bookingLabels.exportMonth }}</button>
   <h3>{{ bookingLabels.newBooking }}</h3>
   <p>{{ bookingLabels.publicHint }}</p>
   <form id="bk-new">
     {% include equipment-booking-fields.html %}
     <label>{{ bookingLabels.pin }} <small>{{ bookingLabels.pinHint }}</small><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="new-password"></label>
-    <button type="submit">{{ bookingLabels.submit }}</button>
+    <button type="submit" disabled>{{ bookingLabels.submit }}</button>
   </form>
   <details id="bk-admin-login"><summary>{{ bookingLabels.adminLogin }}</summary>
     <form id="bk-login"><label>{{ bookingLabels.adminCode }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label><button>{{ bookingLabels.signIn }}</button></form>
@@ -41,4 +47,4 @@
 
 </style>
 <link rel="stylesheet" href="{{ '/assets/css/booking-calendar.css' | relative_url }}?v=1">
-<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=7" defer></script>
+<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=8" async></script>
