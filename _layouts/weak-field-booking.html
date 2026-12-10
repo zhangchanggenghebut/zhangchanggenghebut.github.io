@@ -16,7 +16,7 @@ css: ["page.css"]
       <h1>{{ page.heading | default: page.title | escape }}</h1>
       {{ content }}
       {% if provider.form_url and provider.form_url != empty %}
-      <p><a href="{{ provider.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if en %}Open full booking form{% else %}全页填写预约{% endif %}</a></p>
+      <p><a href="{{ provider.form_url | escape }}" target="_blank" rel="noopener noreferrer">{% if using_feishu %}{% if en %}Book without signing in (full page){% else %}免登录预约（全页打开）{% endif %}{% elsif en %}Open full booking form{% else %}全页填写预约{% endif %}</a></p>
       {% endif %}
     </div>
     {% if provider.form_url and provider.form_url != empty %}
