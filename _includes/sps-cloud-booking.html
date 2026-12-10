@@ -1,6 +1,7 @@
 {% assign is_english = false %}
 {% if page.lang == "en" %}{% assign is_english = true %}{% endif %}
 {% assign booking_url = "https://mags-booking.pages.dev/" %}
+{% assign booking_device = include.device | default: "sps" %}
 {% assign booking_language = "zh" %}
 {% if is_english %}{% assign booking_language = "en" %}{% endif %}
 <style>
@@ -10,9 +11,9 @@
 .row:has(> .mags-sps-zh) > p:first-of-type { text-align: center; }
 </style>
 <div class="mags-sps-shell mags-sps-{{ booking_language }}">
-  <p><a href="{{ booking_url }}?lang={{ booking_language }}" target="_blank" rel="noopener">{% if is_english %}Open the SPS booking calendar in a new tab{% else %}在新标签页打开 SPS 预约日历{% endif %}</a></p>
-  <iframe id="sps-booking-calendar" src="{{ booking_url }}?embed=homepage&amp;lang={{ booking_language }}"
-    title="{% if is_english %}SPS booking calendar{% else %}SPS 预约日历{% endif %}"
+  <p><a href="{{ booking_url }}?equipment={{ booking_device | url_encode }}&amp;lang={{ booking_language }}" target="_blank" rel="noopener">{% if is_english %}Open the booking calendar in a new tab{% else %}在新标签页打开 设备预约日历{% endif %}</a></p>
+  <iframe id="sps-booking-calendar" src="{{ booking_url }}?embed=homepage&amp;equipment={{ booking_device | url_encode }}&amp;lang={{ booking_language }}"
+    title="{% if is_english %}booking calendar{% else %}设备预约日历{% endif %}"
     style="display:block;width:100%;height:1050px;border:0"></iframe>
 </div>
 <script>
