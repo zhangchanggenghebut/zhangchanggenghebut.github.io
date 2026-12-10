@@ -1,0 +1,26 @@
+:root {
+  --booking-max-width: 76rem;
+  color-scheme: light;
+  font: 16px/1.45 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #263135;
+  background: #fff;
+}
+* { box-sizing: border-box; }
+body { width: min(calc(100% - 2rem), var(--booking-max-width)); margin: 0 auto; }
+a { color: #315766; text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid #315766; outline-offset: 2px; }
+.site-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #d8dddf; padding: .5rem 0; font-size: .86rem; }
+.site-bar a:first-child { display: flex; gap: .55rem; align-items: baseline; color: #31454e; text-decoration: none; }
+.site-bar strong { letter-spacing: .025em; }
+.equipment { display: flex; gap: .2rem 1.25rem; flex-wrap: wrap; align-items: baseline; margin: .85rem 0 .45rem; }
+h1 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.18; }
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .9rem; row-gap: .15rem; font-size: .875rem; }
+.fee { font-weight: 600; }
+#booking-app { display: block; width: 100%; height: max(58rem, 92vh); border: 0; }
+@media (max-width: 40rem) {
+  body { width: calc(100% - 1.25rem); }
+  .site-bar { padding: .35rem 0; }
+  .site-bar span { display: none; }
+  .equipment { display: grid; gap: .35rem; margin: .7rem 0 .35rem; }
+  .meta { column-gap: .75rem; }
+}
