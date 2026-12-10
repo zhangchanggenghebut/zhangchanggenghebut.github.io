@@ -1,0 +1,10 @@
+booking.example.invalid {
+	handle /v1/bookings {
+		reverse_proxy 127.0.0.1:8081 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		respond 404
+	}
+}

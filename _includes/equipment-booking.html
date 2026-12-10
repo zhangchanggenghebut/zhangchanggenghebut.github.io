@@ -1,7 +1,13 @@
 {% assign bookingLabels = site.data.equipment_booking_labels[page.lang] %}
+{% assign bookingBackend = site.booking_backend %}
+{% if site.booking_outlook_pilot_device == include.device %}
+  {% assign bookingBackend = 'outlook' %}
+{% endif %}
 <section id="mags-booking" data-language="{{ page.lang }}" data-device="{{ include.device }}"
-  {% if site.booking_backend == 'cloudbase' %}
+  {% if bookingBackend == 'cloudbase' %}
   data-provider="cloudbase" data-cloud-env="{{ site.booking_cloudbase_env | escape }}" data-cloud-function="{{ site.booking_cloudbase_function | default: 'equipment-booking' | escape }}" data-cloud-public-key="{{ site.booking_cloudbase_publishable_key | escape }}"
+  {% elsif bookingBackend == 'outlook' %}
+  data-provider="outlook" data-booking-api="{{ site.booking_outlook_api | escape }}"
   {% else %}
   data-calendar-url="{{ '/assets/data/equipment-occupancy.json' | relative_url | escape }}" data-booking-api="{{ site.booking_api_url | default: 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/v1/bookings' | escape }}"
   {% endif %}
@@ -71,4 +77,4 @@
 .bk-snapshot{margin:.55rem 0;color:#405361;font-size:.9rem}.bk-snapshot.bk-error{color:#943122}#bk-lookup-time{grid-column:1/-1;border:1px solid #dae2e6;border-radius:.3rem}#bk-lookup-time label{display:inline-block;max-width:100%;margin-right:.5rem}#bk-fallback p{font-size:.9rem}
 </style>
 <link rel="stylesheet" href="{{ '/assets/css/booking-calendar.css' | relative_url }}?v=2">
-<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=12" async></script>
+<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=13" async></script>
