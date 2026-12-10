@@ -2,7 +2,7 @@ name: Publish equipment availability
 
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
   push:
     branches: [gh-pages]
@@ -27,9 +27,9 @@ jobs:
         with:
           ref: gh-pages
 
-      - name: Fetch and validate all seven calendars
+      - name: Validate public booking times and names for all seven calendars
         env:
-          EXPORT_URL: ${{ vars.EQUIPMENT_OCCUPANCY_EXPORT_URL || 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/exports/equipment-occupancy.json' }}
+          EXPORT_URL: ${{ vars.EQUIPMENT_CALENDAR_EXPORT_URL || vars.EQUIPMENT_OCCUPANCY_EXPORT_URL || 'https://hebut-zhang-paper-downloads.abloom-elm-2874.chatgpt.site/exports/equipment-calendar.json' }}
         run: python3 scripts/publish_availability.py --export-url "$EXPORT_URL"
 
       - name: Commit changes and ensure GitHub Pages serves the snapshot

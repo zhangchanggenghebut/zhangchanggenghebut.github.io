@@ -14,6 +14,12 @@ let slots=[],selected=null,token='',admin='',expiry=0,dayFilter='';
 let availability='loading';
 month.value=today.slice(0,7);
 entry.elements.day.value=today;
+const viewKey='mags-booking:month:'+device;
+try{
+ const saved=sessionStorage.getItem(viewKey);
+ if(/^\d{4}-(?:0[1-9]|1[0-2])$/.test(saved))month.value=saved;
+}catch{}
+function rememberMonth(){try{sessionStorage.setItem(viewKey,month.value)}catch{}}
 function note(msg,err=false,inside=false){
  const p=el(inside?'dialog-status':'status');p.textContent=msg;p.className=err?'bk-error':'';
 }
@@ -54,6 +60,7 @@ async function api(data){
    error.status=resp.status;
    throw error;
   }
+  if(changesBooking && (typeof body?.id!=='string' || !body.id || (data.id && data.id!==body.id)))throw Error('Unconfirmed write');
   return body;
  } catch(error) {
   if(changesBooking && (!error.status || error.status>=500)){
@@ -69,8 +76,19 @@ function line(txt,b){const row=node('div','');row.className='bk-line';row.append
 function formValues(form){return Object.fromEntries(new FormData(form))}
 function submit(form,fn){
  form.addEventListener('submit',async ev=>{ev.preventDefault();const b=ev.submitter||form.querySelector('button');b.disabled=true;
- try{await fn()}catch(e){note(e.message,true,dialog.open)}finally{b.disabled=false}});
+ if(form===entry)el('receipt').textContent='';
+ try{await fn()}catch(e){
+  if(form===entry)showReceipt(e.message,true);
+  else note(e.message,true,dialog.open);
+ }finally{b.disabled=false}});
 }
+function showReceipt(text,error=false){
+ const receipt=el('receipt');
+ receipt.className=error?'bk-error':'';
+ receipt.textContent=text;
+ receipt.focus();
+}
+function ownerLabel(row){return row.owner||tr('姓名未记录','Name not recorded')}
 function logout(){clearTimeout(expiry);admin='';el('management').replaceChildren();el('admin-login').hidden=false;if(dialog.open)dialog.close()}
 function openBooking(row,asAdmin){
  selected=row;token=asAdmin?admin:'';note('',false,true);el('unlock').reset();edit.hidden=true;el('unlock').hidden=asAdmin;
@@ -92,14 +110,14 @@ function renderSlots(){
    ?tr('正在读取已预约时段……','Loading booked times…')
    :availability==='outside'?tr('这个月没有可供查询的日历。','No calendar is published for this month.')
    :tr('暂时无法读取已预约时段。','Booked times are unavailable.')));
-  return;
+  if(!slots.length)return;
  }
  if(dayFilter)list.append(button(tr("显示整月","Show full month"),()=>{dayFilter='';calendar();renderSlots()}));
  const visible=slots.filter(x=>!dayFilter||x.day===dayFilter);
  if(!visible.length)list.append(node('p',availability==='stale'
   ?tr("上次公布的日历里没有列出这个时段的预约。当前可用性未知。","The last publication lists no bookings for this selection. Current availability is unknown.")
   :dayFilter?tr("截至公布时，该日没有已登记时段。","No bookings were published for this date."):tr("截至公布时，本月没有已登记时段。","No bookings were published for this month.")));
- for(const r of visible)list.append(line(r.day+'　'+r.start+'–'+r.end,button(tr("管理我的预约","Manage my booking"),()=>openBooking(r,false))));
+ for(const r of visible)list.append(line(r.day+'　'+r.start+'–'+r.end+'　'+ownerLabel(r),button(tr("管理我的预约","Manage my booking"),()=>openBooking(r,false))));
 }
 function markSelectedDay(date){
  for(const cell of el('calendar').querySelectorAll('button[data-date]')){
@@ -144,10 +162,11 @@ function calendar(){
    const time=slot.start+'–'+slot.end;
    const event=node('span','');event.className='bk-event';
    const hours=node('span',time);hours.className='bk-time';
-   event.append(hours);day.append(event);day.className='busy';
-   accessible.push(time);
+   const owner=node('span',ownerLabel(slot));owner.className='bk-owner';
+   event.append(hours,owner);day.append(event);day.className='busy';
+   accessible.push(time+' '+ownerLabel(slot));
   }
-  if(!['ready','stale'].includes(availability))day.disabled=true;
+  if(!['ready','stale'].includes(availability)&&!bookings.length)day.disabled=true;
   day.setAttribute('aria-label',accessible.join(', '));
   grid.append(day);
  }
@@ -161,7 +180,7 @@ async function adminPanel(){
  if(!r.items.length)box.append(node('p',tr("本月暂无预约。","No bookings this month.")));
  for(const row of r.items)box.append(line(names[row.device]+' · '+row.day+' '+row.start+'–'+row.end+'　'+row.owner+(row.phone?' · '+row.phone:''),button(tr("管理","Manage"),()=>openBooking(row,true))));
 }
-const refreshInterval=15*60*1000;
+const refreshInterval=5*60*1000;
 const staleAfter=12*60*60*1000;
 const dayPattern=/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 const monthPattern=/^\d{4}-(?:0[1-9]|1[0-2])$/;
@@ -170,7 +189,7 @@ let snapshot=null,loading=null,failed=false,lastAttempt=0;
 const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 
 function validateSnapshot(data){
- if(!data||data.version!==1||typeof data.updatedAt!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(data.updatedAt)
+ if(!data||![1,2].includes(data.version)||typeof data.updatedAt!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(data.updatedAt)
     ||!Number.isFinite(Date.parse(data.updatedAt))||Date.parse(data.updatedAt)>Date.now()+5*60*1000
     ||!monthPattern.test(data.firstMonth)||!monthPattern.test(data.lastMonth)||data.firstMonth>data.lastMonth
     ||!data.devices||!own(data.devices,device))throw Error('Invalid calendar snapshot');
@@ -182,13 +201,100 @@ function validateSnapshot(data){
   if(!dayPattern.test(day)||!Number.isFinite(date.valueOf())||date.toISOString().slice(0,10)!==day
      ||period<data.firstMonth||period>data.lastMonth||!Array.isArray(intervals))throw Error('Invalid calendar day');
   for(const pair of intervals){
-   if(!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string'||!timePattern.test(pair[0])||typeof pair[1]!=='string'||!(timePattern.test(pair[1])||pair[1]==='24:00')||pair[0]>=pair[1])throw Error('Invalid time slot');
-   bookings.push({device,day,start:pair[0],end:pair[1]});
+   if(!Array.isArray(pair)||pair.length!==(data.version===2?3:2)||(data.version===2&&pair[2]!==null&&typeof pair[2]!=='string')||typeof pair[0]!=='string'||!timePattern.test(pair[0])||typeof pair[1]!=='string'||!(timePattern.test(pair[1])||pair[1]==='24:00')||pair[0]>=pair[1])throw Error('Invalid time slot');
+   bookings.push({device,day,start:pair[0],end:pair[1],owner:pair[2]||''});
   }
  }
  bookings.sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start));
  return {updatedAt:data.updatedAt,firstMonth:data.firstMonth,lastMonth:data.lastMonth,bookings};
 }
+
+// A confirmed write may arrive before GitHub Pages publishes it. Keep only the
+// fields shown on the public calendar, one entry per slot across both languages.
+const changePrefix='mags-booking:confirmed:v1:';
+const recentChanges=new Map();
+const retention=24*60*60*1000;
+const refreshDelays=[10000,15000,30000,60000,120000,300000];
+let checkTimer=0,nextCheck=0;
+function slotKey(row){return [row.device,row.day,row.start,row.end].join('/')}
+function restoreChange(key,value){
+ const id=key.slice(changePrefix.length);
+ if(value===null){recentChanges.delete(id);return}
+ const row=JSON.parse(value);
+ if(!own(names,row.device)||!dayPattern.test(row.day)||!timePattern.test(row.start)||!timePattern.test(row.end)||
+    slotKey(row)!==id||typeof row.occupied!=='boolean'||typeof row.owner!=='string'||!Number.isFinite(row.at)||
+    !Number.isFinite(row.saved)||Date.now()-row.saved>=retention){return}
+ recentChanges.set(id,row);
+}
+try{
+ for(const key of Object.keys(localStorage)){
+  if(!key.startsWith(changePrefix))continue;
+  try{restoreChange(key,localStorage.getItem(key))}catch{}
+  if(!recentChanges.has(key.slice(changePrefix.length)))localStorage.removeItem(key);
+ }
+}catch{}
+function rememberSlot(row,occupied,at){
+ const item={device:row.device,day:row.day,start:row.start,end:row.end,owner:occupied?(row.owner||'').trim():'',occupied,at,saved:Date.now()};
+ const key=slotKey(item);
+ const current=recentChanges.get(key);
+ if(current && current.at>at)return;
+ recentChanges.set(key,item);
+ try{localStorage.setItem(changePrefix+key,JSON.stringify(item))}catch{}
+}
+function forgetSlot(key,change){
+ recentChanges.delete(key);
+ try{
+  const stored=localStorage.getItem(changePrefix+key);
+  if(stored===JSON.stringify(change))localStorage.removeItem(changePrefix+key);
+ }catch{}
+}
+function scheduleCheck(){
+ if(checkTimer||nextCheck>=refreshDelays.length||!Array.from(recentChanges.values()).some(row=>row.device===device))return;
+ checkTimer=setTimeout(async()=>{
+  checkTimer=0;
+  await loadSnapshot(true);
+  scheduleCheck();
+ },refreshDelays[nextCheck++]);
+}
+function recordChange(before,after,result){
+ const at=Date.parse(result.confirmedAt)||Date.now();
+ if(before)rememberSlot(before,false,at);
+ if(after)rememberSlot(after,true,at);
+ nextCheck=0;
+ clearTimeout(checkTimer);checkTimer=0;
+ scheduleCheck();
+}
+// A later authoritative snapshot may include another user's subsequent change.
+function mergeChanges(period){
+ const publishedAt=snapshot?Date.parse(snapshot.updatedAt):0;
+ const bySlot=new Map(slots.map(row=>[slotKey(row),row]));
+ let hasLocal=false;
+ for(const [key,change] of recentChanges){
+  if(Date.now()-change.saved>=retention){forgetSlot(key,change);continue}
+  if(change.device!==device)continue;
+  const changedMonth=change.day.slice(0,7);
+  if(snapshot && snapshot.firstMonth<=changedMonth && changedMonth<=snapshot.lastMonth && publishedAt>change.at){
+   forgetSlot(key,change);
+   continue;
+  }
+  if(changedMonth!==period)continue;
+  hasLocal=true;
+  if(change.occupied){
+   // A confirmed booking also rules out overlapping entries in an older calendar.
+   for(const [id,row] of bySlot)if(row.day===change.day && row.start<change.end && change.start<row.end)bySlot.delete(id);
+   bySlot.set(key,change);
+  }else bySlot.delete(key);
+ }
+ slots=Array.from(bySlot.values()).sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start));
+ return hasLocal;
+}
+window.addEventListener('storage',event=>{
+ if(event.key && event.key.startsWith(changePrefix)){
+  try{restoreChange(event.key,localStorage.getItem(event.key))}catch{return}
+  renderSnapshot();
+  if(event.newValue){nextCheck=0;scheduleCheck()}
+ }
+});
 
 function renderSnapshot(){
  const status=el('snapshot');
@@ -201,7 +307,7 @@ function renderSnapshot(){
    :tr('正在读取已公布的预约时段……','Loading published bookings…');
  }else{
   const timestamp=new Intl.DateTimeFormat(english?'en-GB':'zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(snapshot.updatedAt));
-  let message=tr('日历公布于 '+timestamp+'（北京时间），计划每 15 分钟检查变动。','Calendar published '+timestamp+' (Beijing time). Changes are checked every 15 minutes.');
+  let message=tr('日历公布于 '+timestamp+'（北京时间），计划每 5 分钟检查变动，发布时间可能延后。','Calendar published '+timestamp+' (Beijing time). Checks are scheduled every 5 minutes. Publication can take longer.');
   if(period<snapshot.firstMonth||period>snapshot.lastMonth){
    availability='outside';
    message+=' '+tr('所选月份超出公布范围（'+snapshot.firstMonth+' 至 '+snapshot.lastMonth+'），可用性未知。','The selected month is outside the published range ('+snapshot.firstMonth+' to '+snapshot.lastMonth+'). Availability is unknown.');
@@ -212,6 +318,7 @@ function renderSnapshot(){
   }
   status.textContent=message;
  }
+ if(mergeChanges(period))status.textContent+=' '+tr('已计入本浏览器刚确认的变动，正在等待公开日历更新。','This view includes changes confirmed in this browser while the public calendar updates.');
  status.className='bk-snapshot'+(['unavailable','stale','outside'].includes(availability)?' bk-error':'');
  el('retry').hidden=!['unavailable','stale','outside'].includes(availability);
  el('export').disabled=availability!=='ready';
@@ -220,7 +327,7 @@ function renderSnapshot(){
 }
 
 // Each visitor reads one public file from this site. Switching months filters it in memory.
-function loadSnapshot(){
+function loadSnapshot(afterWrite=false){
  if(loading)return loading;
  lastAttempt=Date.now();
  const controller=new AbortController();
@@ -229,9 +336,12 @@ function loadSnapshot(){
   try{
    const url=new URL(root.dataset.calendarUrl,location.href);
    if(url.origin!==location.origin)throw Error('Expected a same-origin calendar');
+   if(afterWrite===true)url.searchParams.set('check',String(Math.floor(Date.now()/10000)));
    const resp=await fetch(url,{cache:'no-store',mode:'same-origin',redirect:'error',signal:controller.signal});
    if(!resp.ok)throw Error('Calendar unavailable');
-   snapshot=validateSnapshot(await resp.json());failed=false;
+   const latest=validateSnapshot(await resp.json());
+   if(!snapshot||Date.parse(latest.updatedAt)>=Date.parse(snapshot.updatedAt))snapshot=latest;
+   failed=false;
   }catch{failed=true}
   finally{clearTimeout(timer);loading=null;renderSnapshot()}
  })();
@@ -258,8 +368,24 @@ function changeMonth(offset){
 el('prev').onclick=()=>changeMonth(-1);
 el('next').onclick=()=>changeMonth(1);
 el('this-month').onclick=()=>{month.value=today.slice(0,7);month.onchange()};
-month.onchange=()=>{if(!month.value)return;dayFilter='';note('');refresh(!snapshot)};
-submit(entry,async()=>{const v=formValues(entry);await api({...v,action:'create',device});entry.reset();entry.elements.day.value=v.day;month.value=v.day.slice(0,7);dayFilter=v.day;note(tr("预约已保存，公开日历将在下次同步后显示。请保管好 4 位预约码。","Booking saved. It will appear after the next calendar update. Keep your 4-digit code."));await refresh()});
+month.onchange=()=>{if(!month.value)return;rememberMonth();dayFilter='';note('');refresh(!snapshot)};
+function confirmChange(action,before,after,result){
+ const row=after||before;
+ recordChange(before,after,result);
+ if(row.device===device){
+  month.value=row.day.slice(0,7);rememberMonth();dayFilter=row.day;
+ }
+ refresh(false);
+ const titles={create:tr('预约成功','Booking confirmed'),edit:tr('预约修改成功','Booking updated'),cancel:tr('预约已取消','Booking cancelled')};
+ const detail=names[row.device]+' · '+row.day+' '+row.start+'–'+row.end;
+ showReceipt(titles[action]+' · '+detail+tr('（北京时间）。',' (Beijing time).')+(action==='create'?tr(' 请保管好预约码。',' Keep your booking code.'):''));
+}
+submit(entry,async()=>{
+ const row={...formValues(entry),device};
+ const result=await api({...row,action:'create'});
+ entry.reset();entry.elements.day.value=row.day;
+ confirmChange('create',null,row,result);
+});
 submit(el('login'),async()=>{const r=await api({action:'admin-login',pin:el('login').elements.pin.value});el('login').reset();admin=r.token;clearTimeout(expiry);expiry=setTimeout(logout,15*60*1000);await adminPanel();note(tr("已进入管理员模式。","Signed in as administrator."))});
 submit(el('unlock'),async()=>{
  const chosen=selected,values=formValues(el('unlock'));
@@ -273,12 +399,27 @@ submit(el('unlock'),async()=>{
  if(!dialog.open||selected!==chosen)return;
  token=result.token;el('unlock').reset();showDetails(row);note('',false,true);
 });
-submit(edit,async()=>{const v=formValues(edit);await api({...v,action:'edit',id:selected.id,revision:selected.revision,token});dialog.close();month.value=v.day.slice(0,7);dayFilter='';note(tr("修改已保存，公开日历将在下次同步后更新。","Changes saved. The public calendar will update at the next sync."));await refresh()});
-el('cancel').onclick=async ev=>{if(!selected||!confirm(tr("确定取消这条设备预约？","Cancel this equipment reservation?")))return;const b=ev.currentTarget;b.disabled=true;try{await api({action:'cancel',id:selected.id,revision:selected.revision,token});dialog.close();note(tr("预约已取消，公开日历将在下次同步后更新。","Reservation cancelled. The public calendar will update at the next sync."));await refresh()}catch(e){note(e.message,true,true)}finally{b.disabled=false}};
+submit(edit,async()=>{
+ const before=selected,after={...formValues(edit),device:before.device};
+ const result=await api({...after,action:'edit',id:before.id,revision:before.revision,token});
+ dialog.close();
+ confirmChange('edit',before,after,result);
+});
+el('cancel').onclick=async ev=>{
+ const before=selected;
+ if(!before||!confirm(tr("确定取消这条设备预约？","Cancel this equipment reservation?")))return;
+ const b=ev.currentTarget;b.disabled=true;
+ try{
+  const result=await api({action:'cancel',id:before.id,revision:before.revision,token});
+  dialog.close();
+  confirmChange('cancel',before,null,result);
+ }catch(e){note(e.message,true,true)}finally{b.disabled=false}
+};
 el('export').onclick=()=>{const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MAGS//Equipment Bookings//ZH'];
  const stamp=(day,t)=>new Date(day+'T'+t+':00+08:00').toISOString().replace(/[:-]|\.\d{3}/g,'');
  for(const r of slots)ics.push('BEGIN:VEVENT','UID:'+device+'-'+r.day+'-'+r.start.replace(':','')+'-'+r.end.replace(':','')+'@mags','DTSTAMP:'+new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),'DTSTART:'+stamp(r.day,r.start),'DTEND:'+stamp(r.day,r.end),'SUMMARY:'+names[device]+tr(" 设备预约"," reservation"),'END:VEVENT');
  ics.push('END:VCALENDAR');const url=URL.createObjectURL(new Blob([ics.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));const a=node('a','');a.href=url;a.download=device+'-'+month.value+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 entry.querySelector('button[type="submit"]').disabled=false;
 refresh();
+scheduleCheck();
 })();

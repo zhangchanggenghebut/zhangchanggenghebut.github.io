@@ -3,7 +3,9 @@
   --bk-teal: #176759;
   --bk-line: #d9e5e5;
 }
-#bk-status:empty { display: none; }
+#bk-status:empty, #bk-receipt:empty { display: none; }
+#bk-receipt { padding: .7rem .9rem; border-left: 3px solid var(--bk-teal); background: #eef6f2; overflow-wrap: anywhere; }
+#bk-receipt.bk-error { border-color: #943122; background: #fbf1ed; }
 .bk-planner {
   overflow: hidden;
   border: 1px solid #c9dada;
@@ -80,9 +82,9 @@
   .bk-grid { grid-auto-rows: minmax(3.7rem,1fr); }
   #mags-booking .bk-grid button { align-items: center; gap: .08rem; padding: .2rem .05rem; }
   .bk-day { align-self: center; }
-  .bk-event { display: none; }
-  .bk-count { display: inline-flex; align-items: center; gap: .23rem; padding: .1rem .36rem; border-radius: 1rem; color: #175240; background: #dfefe6; font: 650 .72rem/1.15 system-ui,sans-serif; }
-  .bk-count::before { content: ""; width: .32rem; height: .32rem; border-radius: 50%; background: #28765e; }
+  .bk-event { box-sizing: border-box; width: 100%; padding: .14rem .08rem; border-left-width: 2px; }
+  .bk-time { font-size: .65rem; overflow-wrap: anywhere; }
+  .bk-owner { font-size: .72rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bk-line { align-items: flex-start; }
   .bk-line button { flex-shrink: 0; }
 }

@@ -32,6 +32,7 @@
     <label>{{ bookingLabels.pin }} <small>{{ bookingLabels.pinHint }}</small><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="new-password"></label>
     <button type="submit" disabled>{{ bookingLabels.submit }}</button>
   </form>
+  <p id="bk-receipt" role="status" aria-live="polite" tabindex="-1"></p>
   <details id="bk-admin-login"><summary>{{ bookingLabels.adminLogin }}</summary>
     <form id="bk-login"><label>{{ bookingLabels.adminCode }}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label><button>{{ bookingLabels.signIn }}</button></form>
   </details>
@@ -56,5 +57,5 @@
 
 .bk-snapshot{margin:.55rem 0;color:#405361;font-size:.9rem}.bk-snapshot.bk-error{color:#943122}#bk-lookup-time{grid-column:1/-1;border:1px solid #dae2e6;border-radius:.3rem}#bk-lookup-time label{display:inline-block;max-width:100%;margin-right:.5rem}#bk-fallback p{font-size:.9rem}
 </style>
-<link rel="stylesheet" href="{{ '/assets/css/booking-calendar.css' | relative_url }}?v=1">
-<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=9" async></script>
+<link rel="stylesheet" href="{{ '/assets/css/booking-calendar.css' | relative_url }}?v=2">
+<script src="{{ '/assets/js/equipment-bookings-v1.js' | relative_url }}?v=10" async></script>

@@ -25,7 +25,7 @@ zh-CN:
   pinHint: "（用于修改或取消这条预约）"
   location: "地点（选填）"
   notes: "备注（选填）"
-  publicHint: "公开日历只显示占用时段。提交时会再次核对时段是否可用。"
+  publicHint: "预约人姓名和时段将在公开日历中显示。提交时会再次核对时段是否可用。"
 en:
   calendar: "Equipment reservations"
   month: "View month"
@@ -53,4 +53,4 @@ en:
   pinHint: "(Use this code to change or cancel your booking.)"
   location: "Location (optional)"
   notes: "Notes (optional)"
-  publicHint: "The public calendar shows occupied times only. Availability is checked again when you book."
+  publicHint: "Your name and booked time will appear on the public calendar. Availability is checked again when you book."

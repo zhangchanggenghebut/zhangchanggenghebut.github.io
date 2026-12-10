@@ -1,4 +1,4 @@
-"""Publish a complete calendar snapshot. The public file contains occupancy only."""
+"""Publish equipment, booked times and public booking names to the website."""
 
 import argparse
 import datetime as dt
@@ -40,12 +40,18 @@ def clean_day(day, first, last):
     return day
 
 
-def clean_slot(start, end):
+def clean_slot(start, end, owner):
     if (not isinstance(start, str) or not SLOT_TIME.fullmatch(start)
             or not isinstance(end, str) or not (SLOT_TIME.fullmatch(end) or end == "24:00")
             or start >= end):
         raise SnapshotError("Invalid calendar time interval.")
-    return [start, end]
+    if not isinstance(owner, str) or len(owner) > 80:
+        raise SnapshotError("Invalid public booking name.")
+    name = " ".join(owner.split())
+    # A contact accidentally entered in the name field must not enter Git history.
+    if "@" in name or re.search(r"\d(?:[ ()+.\-]*\d){6}", name):
+        name = "—"
+    return [start, end, name]
 
 
 def read_json(url):
@@ -89,7 +95,7 @@ def timestamp(value):
 def clean_export(result, now):
     today = now.astimezone(ZoneInfo("Asia/Shanghai"))
     first, last = month_offset(today, -1), month_offset(today, 6)
-    if (not isinstance(result, dict) or type(result.get("version")) is not int or result["version"] != 1
+    if (not isinstance(result, dict) or type(result.get("version")) is not int or result["version"] != 2
             or result.get("firstMonth") != first or result.get("lastMonth") != last
             or not isinstance(result.get("devices"), dict)
             or set(result["devices"]) != set(DEVICES)):
@@ -106,17 +112,20 @@ def clean_export(result, now):
                 raise SnapshotError("Invalid calendar intervals.")
             intervals = []
             for slot in slots:
-                if not isinstance(slot, list) or len(slot) != 2:
+                if not isinstance(slot, list) or len(slot) != 3:
                     raise SnapshotError("Invalid calendar interval.")
                 intervals.append(clean_slot(*slot))
             if intervals:
-                devices[device][day] = sorted(intervals)
+                intervals.sort()
+                if any(first[1] > second[0] for first, second in zip(intervals, intervals[1:])):
+                    raise SnapshotError("Calendar contains overlapping time intervals.")
+                devices[device][day] = intervals
     checked = timestamp(result.get("updatedAt"))
     age = now - checked
     if not -dt.timedelta(minutes=5) <= age <= dt.timedelta(hours=1):
         raise SnapshotError("Source timestamp is stale or in the future.")
     return {
-        "version": 1,
+        "version": 2,
         "firstMonth": first,
         "lastMonth": last,
         "updatedAt": checked.isoformat(timespec="seconds").replace("+00:00", "Z"),
