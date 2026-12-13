@@ -2,7 +2,7 @@
 layout: default
 title: "中心成员"
 lang: zh-CN
-css: ["projects.css?v=4", "group-profile.css?v=6", "student-portraits.css?v=2"]
+css: ["projects.css?v=4", "group-profile.css?v=7", "student-portraits.css?v=2"]
 js: ["project-editions.js?v=3"]
 ---
 {% include about.html %}

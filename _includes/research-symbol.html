@@ -1,0 +1,25 @@
+<svg class="research-symbol" viewBox="0 0 56 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% case include.area %}
+  {% when 'magnetic-materials' %}
+    <path opacity=".42" d="M3 21h50M28 2v38"/>
+    <path d="M5 36C32 35 23 9 51 6C24 7 33 33 5 36Z"/>
+  {% when 'weak-field-sensing' %}
+    <path opacity=".45" d="M10 10a16 16 0 0 0 0 22M46 10a16 16 0 0 1 0 22M15 14a10 10 0 0 0 0 14M41 14a10 10 0 0 1 0 14"/>
+    <path d="M11 21h8l4-8 5 17 5-22 4 13h8"/>
+  {% when 'magnetic-domains' %}
+    <rect x="5" y="5" width="46" height="32" rx="3"/>
+    <path opacity=".52" d="m23 5-5 32M38 5l-5 32"/>
+    <path d="M13 27V15m-3 3 3-3 3 3M28 15v12m-3-3 3 3 3-3M43 27V15m-3 3 3-3 3 3"/>
+  {% when 'soft-magnetic-composites' %}
+    <ellipse cx="28" cy="16" rx="22" ry="11"/>
+    <ellipse cx="28" cy="16" rx="10" ry="4.5"/>
+    <path d="M6 16v10c0 6 10 11 22 11s22-5 22-11V16"/>
+    <path opacity=".7" stroke-width="2.6" stroke-dasharray=".2 5" d="M10 24q18 15 37-.5M9 28q19 14 38 0"/>
+  {% when 'electromagnetic-applications' %}
+    <circle cx="16" cy="21" r="4"/><circle cx="40" cy="21" r="4"/>
+    <path d="M21 15c5-4 9-4 14 0M21 27c5 4 9 4 14 0M16 13C20 1 36 1 40 13M16 29c4 12 20 12 24 0"/>
+    <path opacity=".5" d="M9 17Q2 10 9 4M47 17q7-7 0-13M9 25q-7 7 0 13M47 25q7 7 0 13M23 21h10"/>
+  {% else %}
+    <circle cx="28" cy="21" r="15"/><path d="M7 21h42M28 3v36"/>
+  {% endcase %}
+</svg>

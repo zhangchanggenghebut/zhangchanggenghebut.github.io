@@ -75,3 +75,30 @@
 .student-jumps a:hover { background: #eef3f6; }
 .student-jumps a:focus-visible { outline: 2px solid #175e75; outline-offset: 2px; }
 .student-panels > .section { padding: 0; }
+.group-intro .group-role,
+.group-intro .group-lab {
+  display: block;
+  margin-top: .22rem;
+  line-height: 1.45;
+}
+.group-intro .group-lab { color: #52666c; }
+.pi-appointments {
+  margin: 0;
+  padding: .3rem var(--section-padding);
+}
+.pi-appointments > div {
+  display: grid;
+  grid-template-columns: minmax(11rem, 30%) minmax(0, 1fr);
+  gap: .25rem 1.3rem;
+  padding: .8rem 0;
+  line-height: 1.5;
+}
+.pi-appointments > div + div { border-top: 1px solid #d9e4e5; }
+.pi-appointments dt { color: #205960; font-weight: 600; }
+.pi-appointments dd { margin: 0; color: #263c46; }
+@media (max-width: 680px) {
+  .pi-appointments > div { grid-template-columns: minmax(0, 1fr); }
+  .group-intro { grid-template-areas: "title photo" "lead lead"; }
+  .group-intro h1 { align-self: center; }
+  .group-intro-photo { justify-self: end; }
+}

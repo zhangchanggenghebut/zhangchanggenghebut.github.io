@@ -6,7 +6,10 @@ labels:
     position: Professor, Electrical Engineering, Hebei University of Technology
     portrait_link: GitHub profile of Changgeng Zhang
     interests: Research Areas
-    experience: Working Experience
+    profile_link: View Changgeng Zhang’s professional experience
+    experience: Professional Experience
+    cup_title: MAGS Cup for Magnetic Materials Modeling
+    cup_subject: for Magnetic Materials Modeling
     news: Center News
     all_news: All center news
   zh:
@@ -16,7 +19,10 @@ labels:
     position: 河北工业大学电气工程学院教授
     portrait_link: 张长庚的 GitHub 个人主页
     interests: 研究方向
+    profile_link: 查看张长庚的工作经历
     experience: 工作经历
+    cup_title: MAGS Cup · 磁性材料建模挑战赛
+    cup_subject: 磁性材料建模挑战赛
     news: 中心新闻
     all_news: 全部中心新闻
 positions:

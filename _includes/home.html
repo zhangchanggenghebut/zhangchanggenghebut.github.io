@@ -14,45 +14,37 @@
   {% if language == 'zh' or paginator.page == 1 or paginator == nil %}
     {% assign news_heading = 'h2' %}
     {% assign story_heading = 'h3' %}
+    {% assign member_profile = site.data.page_editions.group[language] | relative_url | append: '#experience' %}
     <section class="home-section home-profile user-profile" aria-labelledby="home-name">
-      <a class="home-portrait" href="{{ site.github_profile }}" target="_blank" rel="noopener" aria-label="{{ labels.portrait_link | escape }}">
-        <img src="{{ '/assets/res/user.png' | relative_url }}" alt="{{ site.data.group_profile[language].name | escape }}" width="132" height="132">
-      </a>
+      <img class="home-portrait" src="{{ '/assets/res/user.png' | relative_url }}" alt="" width="84" height="84">
       <div class="home-profile-text">
-        <h1 id="home-name">{{ labels.name | escape }}</h1>
+        <h1 id="home-name"><a href="{{ member_profile | escape }}" title="{{ labels.profile_link | escape }}">{{ labels.name | escape }}</a></h1>
         <p class="home-position">{{ labels.position | escape }}</p>
-        <p>{{ site.laboratory[language] | escape }}</p>
-        <p class="home-center">
-          {% include mags-wordmark.html class="home-center-mark" %}
-          <span>{{ labels.center_name | escape }}</span>
-        </p>
         <a class="home-email" href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a>
       </div>
     </section>
 
-    <div class="home-details">
-      <section class="home-section home-research" aria-labelledby="home-research-heading">
-        <h2 class="home-section-title" id="home-research-heading">{{ labels.interests | escape }}</h2>
-        <ul class="home-focus-list browser-default">
-          {% assign directions = site.pages | where: 'layout', 'research-direction' | where: 'lang', page.lang | sort: 'order' %}
-          {% for direction in directions %}
-          <li><a href="{{ direction.url | relative_url }}">{{ direction.title | escape }}</a></li>
-          {% endfor %}
-        </ul>
-      </section>
+    <section class="home-section home-research" aria-labelledby="home-research-heading">
+      <h2 class="home-section-title" id="home-research-heading">{{ labels.interests | escape }}</h2>
+      <ul class="home-focus-list browser-default">
+        {% assign directions = site.pages | where: 'layout', 'research-direction' | where: 'lang', page.lang | sort: 'order' %}
+        {% for direction in directions %}
+          <li>
+            <a href="{{ direction.url | relative_url }}">
+              {% include research-symbol.html area=direction.area %}
+              <span>{{ direction.title | escape }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
 
-      <section class="home-section home-experience" aria-labelledby="home-experience-heading">
-        <h2 class="home-section-title" id="home-experience-heading">{{ labels.experience | escape }}</h2>
-        <dl class="home-roles">
-          {% for position in site.data.home.positions %}
-          <div>
-            <dt>{{ position.period[language] | escape }}</dt>
-            <dd>{{ position.role[language] | escape }}</dd>
-          </div>
-          {% endfor %}
-        </dl>
-      </section>
-    </div>
+    <h2 class="home-cup">
+      <a href="https://mags-center.com/cup?lang={{ language }}" aria-label="{{ labels.cup_title | escape }}">
+        <span class="home-cup-name">{% include mags-wordmark.html class="home-cup-mark" %} <em>Cup</em></span>
+        <span class="home-cup-subject">{{ labels.cup_subject | escape }}</span>
+      </a>
+    </h2>
   {% endif %}
 
   <section class="home-section home-news" aria-labelledby="home-news-heading">

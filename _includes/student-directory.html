@@ -112,6 +112,26 @@
 </style>
 
 <div class="student-panels">
+  <details class="project-section pi-experience" id="experience" data-edition-anchor>
+    <summary class="project-summary">
+      <h2>
+        <span class="project-heading">{{ site.data.home.labels[lang].experience | escape }}</span>
+        <span class="project-action" aria-hidden="true">
+          <span class="action-expand">{% if lang == 'zh' %}展开{% else %}Expand{% endif %}</span>
+          <span class="action-collapse">{% if lang == 'zh' %}收起{% else %}Collapse{% endif %}</span>
+        </span>
+      </h2>
+    </summary>
+    <dl class="pi-appointments">
+      {% for position in site.data.home.positions %}
+        <div>
+          <dt>{{ position.period[lang] | escape }}</dt>
+          <dd>{{ position.role[lang] | escape }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+  </details>
+
 <nav class="student-jumps" aria-label="{{ labels.nav | escape }}">
   {% for level in directory.levels %}
     <a href="#{{ anchor }}-{{ level.id }}">{{ labels[level.id] | escape }}</a>

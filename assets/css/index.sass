@@ -32,14 +32,15 @@ main
 
 .home-page
   display: grid
-  gap: 18px
-  margin: 24px auto 32px
+  grid-template-columns: minmax(0, 1fr)
+  gap: 16px
+  margin: 20px auto 32px
   color: #233c46
   line-height: 1.5
 
 .home-section
   min-width: 0
-  padding: 20px 24px
+  padding: 18px 22px
   border: 1px solid var(--panel-border)
   border-top: 3px solid var(--panel-accent)
   border-radius: 8px
@@ -51,78 +52,50 @@ main
   --panel-background: #e8f2f7
   display: flex
   align-items: center
-  gap: 24px
+  gap: 20px
+  padding-block: 14px
   background: linear-gradient(110deg, #e4f0f6, #f2f7f9)
 
 .home-portrait
   display: block
   flex: none
-  border: 3px solid #fff
+  width: 84px
+  height: 84px
+  object-fit: cover
+  object-position: 50% 26%
+  border: 2px solid #fff
   border-radius: 50%
-  overflow: hidden
-
-  img
-    display: block
-    width: 126px
-    height: 126px
-    object-fit: cover
 
 .home-profile-text
   min-width: 0
 
   h1
-    margin: 0 0 8px
-    color: #123d53
-    font-size: clamp(1.8rem, 3vw, 2.6rem)
-    line-height: 1.12
+    margin: 0 0 3px
+    font-size: clamp(1.45rem, 2.2vw, 1.95rem)
+    line-height: 1.2
     font-weight: 700
 
-  p
-    margin: 2px 0
-    font-weight: 500
+    a
+      color: #123d53
+      text-underline-offset: .13em
 
   .home-position
-    font-weight: 700
-
-  .home-center
-    display: grid
-    grid-template-columns: auto minmax(0, 1fr)
-    align-items: center
-    column-gap: .6rem
-    margin: .5rem 0
-
-.home-center-mark
-  display: block
-  box-sizing: content-box
-  width: 4.4rem
-  height: auto
-  padding: .34rem .55rem
-  border-radius: .2rem
-  background-color: #14253a
+    margin: 0 0 2px
+    font-weight: 500
+    line-height: 1.45
 
 .home-email
   display: inline-block
-  margin-top: 7px
   color: #09557b
-  font-weight: 500
   overflow-wrap: anywhere
   text-decoration: underline
-  text-underline-offset: 2px
-
-.home-details
-  display: grid
-  gap: 18px
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr)
+  text-underline-offset: .16em
 
 .home-research
   --panel-border: #ccdfd4
   --panel-accent: #44806a
-  --panel-background: #eef6f0
-
-.home-experience
-  --panel-border: #e6dac6
-  --panel-accent: #967440
-  --panel-background: #faf5ea
+  --panel-background: #f4faf7
+  scroll-margin-top: 12px
 
 .home-news
   --panel-border: #d3dce7
@@ -133,67 +106,110 @@ main
 .home-section-title
   margin: 0 0 14px
   color: #193b48
-  font-size: 1.55rem
+  font-size: 1.45rem
   font-weight: 700
   line-height: 1.25
 
 .home-focus-list
+  display: grid
+  grid-template-columns: repeat(5, minmax(0, 1fr))
   margin: 0
   padding: 0
   list-style: none
 
   li
-    position: relative
-    border-top: 1px solid var(--panel-border)
+    min-width: 0
 
-    a
-      display: flex
-      align-items: center
-      min-height: 44px
-      padding: 9px 0 9px 16px
-      color: #205343
-      font-weight: 600
+  li + li
+    border-left: 1px solid var(--panel-border)
+
+  a
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: 9px
+    padding: 4px 10px 6px
+    height: 100%
+    color: #194f43
+    font-size: 1.06rem
+    line-height: 1.38
+    font-weight: 600
+    text-align: center
+    text-wrap: balance
+    overflow-wrap: anywhere
+    text-decoration: none
+
+    &:lang(en)
+      font-size: 1rem
+
+    &:hover, &:focus-visible
+      color: #0a4335
+      background: #e0f0e9
       text-decoration: underline
-      text-decoration-color: #88ad9b
-      text-underline-offset: .18em
+      text-underline-offset: .22em
 
-      &:hover, &:focus-visible
-        color: #103b2c
-        text-decoration-color: currentColor
+.research-symbol
+  width: 50px
+  height: 38px
+  color: #237960
+  flex: none
 
-      &:focus-visible
-        outline: 2px solid currentColor
-        outline-offset: 2px
-
-    &::before
-      position: absolute
-      top: calc(50% - 2.5px)
-      pointer-events: none
-      left: 0
-      width: 5px
-      height: 5px
-      border-radius: 50%
-      background: var(--panel-accent)
-      content: ""
-
-.home-roles
+.home-cup
+  font-size: 1.1rem
+  font-weight: 500
+  line-height: 1.35
   margin: 0
 
-  div
-    display: grid
-    grid-template-columns: minmax(112px, 29%) minmax(0, 1fr)
-    gap: 12px
-    padding: 7px 0
-    border-top: 1px solid var(--panel-border)
-    line-height: 1.4
+  a
+    display: flex
+    align-items: center
+    gap: 1rem
+    padding: 12px 22px
+    border-radius: 8px
+    color: #f2f8fc
+    background: #11283f
 
-  dt
-    color: #654f32
-    font-weight: 700
+    &::after
+      content: ""
+      flex: none
+      width: .52rem
+      height: .52rem
+      border-top: 2px solid #ffb377
+      border-right: 2px solid #ffb377
+      margin-left: auto
+      transform: rotate(45deg)
 
-  dd
-    margin: 0
-    font-weight: 500
+    &:hover, &:focus-visible
+      background: #183c56
+      text-decoration: none
+
+      .home-cup-subject
+        text-decoration: underline
+        text-underline-offset: .2em
+
+.home-cup-name
+  display: inline-flex
+  align-items: center
+  white-space: nowrap
+  gap: .36rem
+  flex: none
+
+  em
+    color: #ffb377
+    font: italic 700 1.75rem/1.2 Georgia, serif
+
+.home-cup-mark
+  width: 4.6rem
+  height: auto
+  display: block
+
+.home-cup-subject:lang(zh)
+  border-left: 1px solid #688192
+  padding-left: 1rem
+
+.home-profile a:focus-visible, .home-focus-list a:focus-visible, .home-cup a:focus-visible
+  outline: 3px solid #337b94
+  outline-offset: 3px
 
 .home-pagination .pagination
   display: flex
@@ -277,32 +293,69 @@ main
   margin: 0
   line-height: 1.4
 
-@media (max-width: 1199px)
-  .home-details
+@media (max-width: 840px), (min-width: 993px) and (max-width: 1140px)
+  .home-focus-list
     grid-template-columns: minmax(0, 1fr)
 
-@media (max-width: 600px)
-  .home-page, .home-details
-    gap: 12px
+    li + li
+      border-left: 0
+      border-top: 1px solid var(--panel-border)
 
+    a
+      flex-direction: row
+      text-align: start
+      text-wrap: pretty
+      gap: 14px
+      padding: 8px 0
+      min-height: 46px
+
+  .research-symbol
+    width: 35px
+    height: 28px
+
+  .home-research
+    padding-bottom: 8px
+
+    .home-section-title
+      margin-bottom: 6px
+
+@media (max-width: 600px)
   .home-page
+    gap: 12px
     margin: 14px auto 20px
 
   .home-section
-    padding: 15px
+    padding: 14px
 
   .home-profile
-    flex-direction: column
-    align-items: flex-start
     gap: 12px
+    padding: 12px
 
-  .home-portrait img
-    width: 88px
-    height: 88px
+  .home-portrait
+    width: 64px
+    height: 64px
 
-  .home-roles div
-    grid-template-columns: minmax(0, 1fr)
-    gap: 2px
+  .home-research
+    padding-bottom: 6px
+
+  .home-cup
+    font-size: 1rem
+
+    a
+      gap: .65rem
+      padding: 11px 14px
+
+  .home-cup-mark
+    width: 3.7rem
+
+  .home-cup-name
+    gap: .25rem
+
+    em
+      font-size: 1.4rem
+
+  .home-cup-subject:lang(zh)
+    padding-left: .65rem
 
   .home-news-card
     grid-template-columns: minmax(0, 1fr)
