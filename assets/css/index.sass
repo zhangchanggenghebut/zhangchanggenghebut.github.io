@@ -52,44 +52,68 @@ main
   --panel-background: #e8f2f7
   display: flex
   align-items: center
-  gap: 20px
-  padding-block: 14px
+  gap: 24px
+  padding: 20px 24px
   background: linear-gradient(110deg, #e4f0f6, #f2f7f9)
 
 .home-portrait
   display: block
   flex: none
-  width: 84px
-  height: 84px
-  object-fit: cover
-  object-position: 50% 26%
-  border: 2px solid #fff
+  border: 3px solid #fff
   border-radius: 50%
+  overflow: hidden
+
+  img
+    display: block
+    width: 126px
+    height: 126px
+    object-fit: cover
 
 .home-profile-text
   min-width: 0
 
   h1
-    margin: 0 0 3px
-    font-size: clamp(1.45rem, 2.2vw, 1.95rem)
-    line-height: 1.2
+    margin: 0 0 8px
+    color: #123d53
+    font-size: clamp(1.8rem, 3vw, 2.6rem)
+    line-height: 1.12
     font-weight: 700
 
     a
-      color: #123d53
+      color: inherit
       text-underline-offset: .13em
 
-  .home-position
-    margin: 0 0 2px
+  p
+    margin: 2px 0
     font-weight: 500
-    line-height: 1.45
+
+  .home-position
+    font-weight: 700
+
+  .home-center
+    display: grid
+    grid-template-columns: auto minmax(0, 1fr)
+    align-items: center
+    column-gap: .6rem
+    margin: .5rem 0
+
+.home-center-mark
+  display: block
+  box-sizing: content-box
+  width: 4.4rem
+  height: auto
+  padding: .34rem .55rem
+  border-radius: .2rem
+  background-color: #14253a
 
 .home-email
   display: inline-block
+  margin-top: 7px
   color: #09557b
+  font-weight: 500
   overflow-wrap: anywhere
   text-decoration: underline
-  text-underline-offset: .16em
+  text-underline-offset: 2px
 
 .home-research
   --panel-border: #ccdfd4
@@ -161,26 +185,28 @@ main
   margin: 0
 
   a
-    display: flex
+    display: grid
+    grid-template-columns: auto minmax(0, 1fr) auto auto
     align-items: center
     gap: 1rem
     padding: 12px 22px
+    border: 1px solid #d7e1e6
     border-radius: 8px
-    color: #f2f8fc
-    background: #11283f
+    color: #294d62
+    background: #f9fbfc
+    text-decoration: none
 
     &::after
       content: ""
-      flex: none
       width: .52rem
       height: .52rem
-      border-top: 2px solid #ffb377
-      border-right: 2px solid #ffb377
-      margin-left: auto
+      border-top: 2px solid #537385
+      border-right: 2px solid #537385
       transform: rotate(45deg)
 
     &:hover, &:focus-visible
-      background: #183c56
+      border-color: #89a9b8
+      background: #eef5f8
       text-decoration: none
 
       .home-cup-subject
@@ -192,20 +218,36 @@ main
   align-items: center
   white-space: nowrap
   gap: .36rem
-  flex: none
 
   em
-    color: #ffb377
+    color: #296360
     font: italic 700 1.75rem/1.2 Georgia, serif
 
 .home-cup-mark
   width: 4.6rem
   height: auto
   display: block
+  filter: invert(91%)
 
 .home-cup-subject:lang(zh)
-  border-left: 1px solid #688192
+  border-left: 1px solid #ccdbe2
   padding-left: 1rem
+
+.home-cup-status
+  display: inline-flex
+  align-items: center
+  gap: .38rem
+  padding: .3rem .72rem
+  border-radius: 1rem
+  background: #fff0e4
+  color: #ac3c10
+  font-size: .96rem
+  font-weight: 700
+  white-space: nowrap
+
+  svg
+    color: #e24b1a
+    margin-top: -.1rem
 
 .home-profile a:focus-visible, .home-focus-list a:focus-visible, .home-cup a:focus-visible
   outline: 3px solid #337b94
@@ -328,12 +370,38 @@ main
     padding: 14px
 
   .home-profile
-    gap: 12px
-    padding: 12px
+    display: grid
+    grid-template-columns: auto minmax(0, 1fr)
+    gap: 4px 12px
+    padding: 15px
 
   .home-portrait
-    width: 64px
-    height: 64px
+    grid-row: 1 / 3
+
+    img
+      width: 72px
+      height: 72px
+
+  .home-profile-text
+    display: contents
+
+    h1
+      font-size: clamp(1.35rem, 5.4vw, 1.8rem)
+      margin: 0
+      align-self: end
+
+    .home-position
+      align-self: start
+      margin: 0
+
+    p:not(.home-position), .home-email
+      grid-column: 1 / -1
+
+    .home-center, .home-email
+      margin: 2px 0
+
+    .home-email
+      justify-self: start
 
   .home-research
     padding-bottom: 6px
@@ -342,8 +410,13 @@ main
     font-size: 1rem
 
     a
-      gap: .65rem
-      padding: 11px 14px
+      grid-template-columns: minmax(0, 1fr) auto auto
+      gap: 3px .65rem
+      padding: 10px 14px
+
+      &::after
+        grid-column: 3
+        grid-row: 1 / 3
 
   .home-cup-mark
     width: 3.7rem
@@ -354,8 +427,19 @@ main
     em
       font-size: 1.4rem
 
-  .home-cup-subject:lang(zh)
-    padding-left: .65rem
+  .home-cup-subject
+    grid-column: 1 / 3
+    grid-row: 2
+
+    &:lang(zh)
+      border: 0
+      padding: 0
+
+  .home-cup-status
+    grid-column: 2
+    grid-row: 1
+    font-size: .93rem
+    padding: .24rem .6rem
 
   .home-news-card
     grid-template-columns: minmax(0, 1fr)

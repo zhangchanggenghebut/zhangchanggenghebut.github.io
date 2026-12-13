@@ -10,6 +10,7 @@ labels:
     experience: Professional Experience
     cup_title: MAGS Cup for Magnetic Materials Modeling
     cup_subject: for Magnetic Materials Modeling
+    cup_status: Now Live
     news: Center News
     all_news: All center news
   zh:
@@ -23,6 +24,7 @@ labels:
     experience: 工作经历
     cup_title: MAGS Cup · 磁性材料建模挑战赛
     cup_subject: 磁性材料建模挑战赛
+    cup_status: 火热进行中
     news: 中心新闻
     all_news: 全部中心新闻
 positions:

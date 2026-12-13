@@ -16,10 +16,17 @@
     {% assign story_heading = 'h3' %}
     {% assign member_profile = site.data.page_editions.group[language] | relative_url | append: '#experience' %}
     <section class="home-section home-profile user-profile" aria-labelledby="home-name">
-      <img class="home-portrait" src="{{ '/assets/res/user.png' | relative_url }}" alt="" width="84" height="84">
+      <a class="home-portrait" href="{{ site.github_profile }}" target="_blank" rel="noopener" aria-label="{{ labels.portrait_link | escape }}">
+        <img src="{{ '/assets/res/user.png' | relative_url }}" alt="{{ site.data.group_profile[language].name | escape }}" width="132" height="132">
+      </a>
       <div class="home-profile-text">
         <h1 id="home-name"><a href="{{ member_profile | escape }}" title="{{ labels.profile_link | escape }}">{{ labels.name | escape }}</a></h1>
         <p class="home-position">{{ labels.position | escape }}</p>
+        <p>{{ site.laboratory[language] | escape }}</p>
+        <p class="home-center">
+          {% include mags-wordmark.html class="home-center-mark" %}
+          <span>{{ labels.center_name | escape }}</span>
+        </p>
         <a class="home-email" href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a>
       </div>
     </section>
@@ -40,9 +47,16 @@
     </section>
 
     <h2 class="home-cup">
-      <a href="https://mags-center.com/cup?lang={{ language }}" aria-label="{{ labels.cup_title | escape }}">
+      <a href="https://mags-center.com/cup?lang={{ language }}" aria-label="{{ labels.cup_title | escape }} · {{ labels.cup_status | escape }}">
         <span class="home-cup-name">{% include mags-wordmark.html class="home-cup-mark" %} <em>Cup</em></span>
         <span class="home-cup-subject">{{ labels.cup_subject | escape }}</span>
+        <span class="home-cup-status">
+          <svg viewBox="0 0 20 24" width="16" height="19" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M10 1c.9 5.6-4.3 7-4.4 11.3A6 6 0 0 1 3.5 9 9.9 9.9 0 0 0 1 15a9 9 0 0 0 18 0c0-5.2-3.3-10.4-9-14Z"/>
+            <path fill="#ffce79" d="M11 11c.1 3.8-4.9 5.3-4.9 8.6a4 4 0 0 0 8 0c0-3.1-1.4-6-3.1-8.6Z"/>
+          </svg>
+          {{ labels.cup_status | escape }}
+        </span>
       </a>
     </h2>
   {% endif %}
