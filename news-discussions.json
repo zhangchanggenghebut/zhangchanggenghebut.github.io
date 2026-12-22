@@ -1,0 +1,10 @@
+---
+layout: null
+permalink: /news-discussions.json
+sitemap: false
+---
+[
+{%- for story in site.posts -%}
+  { "path": {{ story.url | remove: '.html' | jsonify }}, "title": {{ story.title | strip_html | jsonify }} }{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]

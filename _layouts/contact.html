@@ -1,0 +1,179 @@
+{%- assign lang = 'en' -%}
+{%- if page.lang == 'zh-CN' -%}{%- assign lang = 'zh' -%}{%- endif -%}
+{%- assign sections = site.data.page_editions -%}
+{%- assign email = site.user_email | strip | escape -%}
+{%- assign root = 'https://mags-center.com' -%}
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <meta name="theme-color" content="#112e3e">
+  <link rel="icon" href="/assets/res/mags-192.png">
+  <link rel="canonical" href="{{ root }}{{ sections.contact[lang] }}">
+  <link rel="alternate" hreflang="en" href="{{ root }}{{ sections.contact.en }}">
+  <link rel="alternate" hreflang="zh-CN" href="{{ root }}{{ sections.contact.zh }}">
+  <link rel="alternate" hreflang="x-default" href="{{ root }}{{ sections.contact.en }}">
+  <style>
+    * { box-sizing:border-box }
+    :root { --ink:#132f3a; --teal:#00665e; --muted:#50656c; --rule:#d4e0e1 }
+    body { margin:0; color:var(--ink); font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif }
+    h1,h2,p { margin:0 }
+    a { color:var(--teal); text-underline-offset:4px; text-decoration-thickness:1px }
+    a:hover { text-decoration:underline }
+    a,button,input,textarea { -webkit-tap-highlight-color:transparent }
+    :focus-visible { outline:3px solid #c67422; outline-offset:4px }
+    .wrap { width:min(1100px,90%); margin:auto }
+    header { background:linear-gradient(112deg,#10273a 0%,#113a44 58%,#155957 100%); color:white }
+    header a { color:inherit; text-decoration:none }
+    nav,.brand,.links,.languages,.mailbox,.actions,button { display:flex; align-items:center }
+    nav { min-height:80px; justify-content:space-between; gap:1rem; border-bottom:1px solid #fff3 }
+    .brand { gap:18px; font-weight:600; line-height:1.3 }
+    .brand img { width:100px; height:auto }
+    .brand span { padding-left:18px; border-left:1px solid #fff5 }
+    .links { gap:1.75rem; font-size:.91rem; white-space:nowrap }
+    .languages { gap:12px }
+    .languages a,.links > a { padding:10px 0 }
+    .languages a { color:#cce6e3 }
+    .languages span { color:#f4e7cb; font-weight:700; border-bottom:2px solid }
+    .intro { display:grid; grid-template-columns:1fr 35%; align-items:center; padding:2.6rem 0 3.1rem; gap:16px }
+    .eyebrow { display:flex; align-items:center; gap:.75rem; color:#8de0cb; font-size:.82rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase }
+    .eyebrow::before { content:""; background:currentColor; width:2.4rem; height:2px }
+    h1 { font:normal clamp(2.3rem,4vw,3.6rem)/1.18 Georgia,"Songti SC","Noto Serif CJK SC",serif; margin:14px 0; text-wrap:balance }
+    :lang(zh-CN) h1 { font-weight:600; letter-spacing:.04em }
+    .role { color:#d3e6e7; font-size:1.07rem; text-wrap:balance }
+    .mailbox { flex-wrap:wrap; gap:12px 20px; margin-top:1.4rem }
+    #email { font-weight:580; font-size:clamp(1rem,1.65vw,1.23rem); text-decoration:underline; text-decoration-color:#99b8b7; text-underline-offset:.4rem; overflow-wrap:anywhere }
+    #email:hover { text-decoration-color:white }
+    button { cursor:pointer; font:inherit; font-size:.94rem; font-weight:600; justify-content:center; gap:.55rem; border:1px solid #809d9d; background:transparent; border-radius:7px; padding:10px 18px; min-height:44px; color:var(--teal) }
+    button:hover { background:#ecf6f4 }
+    button[hidden] { display:none }
+    .copy-address { color:white; border-color:#ffffff70; min-height:40px; font-size:.87rem; padding:7px 12px }
+    .copy-address:hover { background:#ffffff14 }
+    .winding { width:100%; height:auto }
+    main { display:grid; grid-template-columns:minmax(260px,35%) minmax(0,1fr); gap:7%; padding:clamp(2.25rem,4vw,3.5rem) 0 }
+    h2 { font-size:1.45rem; line-height:1.28; letter-spacing:-.015em }
+    address { font-style:normal; color:#354e57; line-height:1.8; margin:1.15rem 0 }
+    .related { border-top:1px solid var(--rule); margin-top:1.7rem; display:flex; gap:1.4rem; flex-wrap:wrap; padding-top:1.25rem }
+    .hint { margin:.56rem 0 1.3rem; color:var(--muted); font-size:.94rem }
+    label { font-size:.93rem; font-weight:630; display:block; margin:1.05rem 0 .4rem }
+    input,textarea { display:block; border:1px solid #9ab1b5; color:inherit; width:100%; padding:.67rem .85rem; font:inherit; border-radius:7px; background:#fcfdfd }
+    textarea { min-height:8rem; resize:vertical }
+    input:focus,textarea:focus { outline:2px solid var(--teal); outline-offset:1px }
+    input::placeholder, textarea::placeholder { color:#667b82; opacity:1 }
+    .actions { gap:12px; margin-top:1.15rem; flex-wrap:wrap }
+    .primary { background:var(--teal); border-color:var(--teal); color:white }
+    .primary:hover { background:#004e48 }
+    #notice { background:#102d39; color:#fff; position:fixed; bottom:18px; left:50%; transform:translateX(-50%); width:max-content; max-width:90vw; border-radius:8px; padding:12px 20px; box-shadow:0 4px 22px #162a3830 }
+    #notice:empty { display:none }
+    @media (max-width:880px) {
+      .brand span { max-width:275px; font-size:.91rem }
+      .intro { grid-template-columns:1fr 28% }
+      main { gap:5% }
+    }
+    @media (max-width:730px) {
+      nav { min-height:68px }
+      .brand img { width:82px }
+      .brand span,.winding { display:none }
+      .links { gap:1.2rem }
+      .intro { display:block; padding:2.15rem 0 2.4rem }
+      .role { font-size:1rem }
+      main { display:flex; flex-direction:column-reverse; gap:2rem }
+      .details { border-top:1px solid var(--rule); padding-top:2rem }
+      .mailbox { gap:16px }
+      .actions button { padding:10px 13px }
+    }
+    @media (max-width:400px) {
+      .actions { align-items:stretch; flex-direction:column }
+      h1 { font-size:2rem }
+      .links { gap:14px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="{{ sections.home[lang] }}">
+        {% include mags-wordmark.html class="logo" %}
+        <span>{{ site.data.home.labels[lang].center_name | escape }}</span>
+      </a>
+      <div class="links">
+        <a href="{{ sections.home[lang] }}">← {{ page.home }}</a>
+        <div class="languages">
+          {% if lang == 'zh' %}
+          <a lang="en" hreflang="en" href="{{ sections.contact.en }}">English</a>
+          <span aria-current="page">中文</span>
+          {% else %}
+          <span aria-current="page">English</span>
+          <a lang="zh-CN" hreflang="zh-CN" href="{{ sections.contact.zh }}">中文</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+    <div class="intro wrap">
+      <div>
+        <p class="eyebrow">{{ page.heading }}</p>
+        <h1>{{ page.person }}</h1>
+        <p class="role">{{ page.position }}<br>{{ page.university }}</p>
+        <div class="mailbox">
+          <a id="email" href="mailto:{{ email }}">{{ email }}</a>
+          <button class="copy-address" type="button" id="copy-email" hidden>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>{{ page.copy_email }}
+          </button>
+        </div>
+      </div>
+      <svg class="winding" viewBox="-225 -150 450 300" aria-hidden="true" fill="none" stroke-width="1.45">
+        <defs>
+          <circle id="turn" r="58" vector-effect="non-scaling-stroke"/>
+          <g id="quadrant">
+            <use href="#turn" transform="matrix(.996 -.035 0 .917 141.46 -4.95)"/>
+            <use href="#turn" transform="matrix(.966 -.104 0 .917 137.16 -14.7)"/>
+            <use href="#turn" transform="matrix(.906 -.169 0 .917 128.7 -24)"/>
+            <use href="#turn" transform="matrix(.819 -.229 0 .917 116.32 -32.58)"/>
+            <use href="#turn" transform="matrix(.707 -.283 0 .917 100.41 -40.16)"/>
+            <use href="#turn" transform="matrix(.574 -.328 0 .917 81.45 -46.53)"/>
+            <use href="#turn" transform="matrix(.423 -.363 0 .917 60.01 -51.48)"/>
+            <use href="#turn" transform="matrix(.259 -.386 0 .917 36.75 -54.87)"/>
+            <use href="#turn" transform="matrix(.087 -.398 0 .917 12.38 -56.58)"/>
+          </g>
+          <g id="half"><use href="#quadrant"/><use href="#quadrant" transform="scale(-1 1)"/></g>
+        </defs>
+        <g transform="rotate(-17)">
+          <use href="#half" stroke="#8ae2ce" opacity=".46"/>
+          <ellipse rx="142" ry="56.8" stroke="#f4e7cb" stroke-dasharray="6 6" opacity=".8"/>
+          <use href="#half" transform="scale(1 -1)" stroke="#93e6d5" opacity=".88"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="details">
+      <h2>{{ page.address_label }}</h2>
+      <address>{{ page.address_lines | join: '<br>' }}</address>
+      <a href="https://ee.hebut.edu.cn/">{{ page.school }} <span aria-hidden="true">↗</span></a>
+      <div class="related">
+        <a href="{{ sections.group[lang] }}#experience">{{ page.profile }}</a>
+        <a href="{{ sections.papers[lang] }}">{{ page.research }}</a>
+      </div>
+    </section>
+    <section id="draft" hidden>
+      <h2>{{ page.draft }}</h2>
+      <p class="hint">{{ page.hint }}</p>
+      <label for="subject">{{ page.subject }}</label>
+      <input id="subject" type="text" maxlength="125" autocomplete="off" placeholder="{{ page.subject_hint | escape }}">
+      <label for="message">{{ page.message }}</label>
+      <textarea id="message" rows="4" autocomplete="off" placeholder="{{ page.message_hint | escape }}"></textarea>
+      <div class="actions">
+        <button type="button" class="primary" id="compose">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>{{ page.mail }}
+        </button>
+        <button type="button" id="copy-text">{{ page.copy_text }}</button>
+      </div>
+    </section>
+  </main>
+  <p role="status" id="notice" data-copied="{{ page.copied | escape }}" data-failed="{{ page.copy_failed | escape }}" data-long="{{ page.long_message | escape }}" data-empty="{{ page.empty | escape }}"></p>
+  <script src="/assets/js/contact-page.js?v=1" defer></script>
+</body>
+</html>

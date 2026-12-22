@@ -1,0 +1,45 @@
+{% assign discussion_zh = false %}
+{% if page.lang == 'zh-CN' %}{% assign discussion_zh = true %}{% endif %}
+<link rel="stylesheet" href="{{ '/assets/css/news-discussion.css' | relative_url }}?v=1">
+<section id="news-discussion" aria-labelledby="discussion-heading"
+         lang="{% if discussion_zh %}zh-CN{% else %}en{% endif %}"
+         data-thread="{{ include.thread | escape }}" data-title="{{ page.title | escape }}"
+         data-endpoint="https://mags-booking.pages.dev/api/news-comments">
+  <h2 id="discussion-heading">{% if discussion_zh %}留言与讨论{% else %}Discussion{% endif %}</h2>
+  <p class="nd-note" id="nd-privacy">
+    {% if discussion_zh %}
+    无需注册。昵称和留言会在本文的中英文页面公开显示，部分留言需先审核。请勿留下联系方式等个人信息。
+    {% else %}
+    No sign-up required. Your nickname and comment will be public on both language versions of this article. Some comments need review first. Please leave out contact details and other personal information.
+    {% endif %}
+  </p>
+  <noscript>{% if discussion_zh %}请启用 JavaScript 后查看和发表留言。{% else %}Enable JavaScript to read and post comments.{% endif %}</noscript>
+  <form id="nd-form" method="post" hidden>
+    <div class="nd-context" id="nd-context" hidden>
+      <div id="nd-quote"></div>
+      <button type="button" id="nd-cancel">{% if discussion_zh %}取消回复{% else %}Cancel reply{% endif %}</button>
+    </div>
+    <div class="nd-line">
+      <label for="nd-body">{% if discussion_zh %}你的留言{% else %}Your comment{% endif %}</label>
+      <span class="nd-note" id="nd-count">0 / 1000</span>
+    </div>
+    <textarea id="nd-body" class="browser-default" rows="3" maxlength="1000" required dir="auto"
+              aria-describedby="nd-privacy nd-count nd-quote" placeholder="{% if discussion_zh %}对这篇新闻有什么想法或问题？{% else %}Share a thought or ask a question about this article.{% endif %}"></textarea>
+    <div class="nd-line nd-compose">
+      <label for="nd-name">{% if discussion_zh %}昵称（选填）{% else %}Nickname (optional){% endif %}</label>
+      <input id="nd-name" class="browser-default" type="text" dir="auto" maxlength="32" autocomplete="off"
+             placeholder="{% if discussion_zh %}访客{% else %}Guest{% endif %}">
+      <div hidden aria-hidden="true"><input type="text" id="nd-website" name="website" tabindex="-1" autocomplete="off" aria-label="Leave empty"></div>
+      <button id="nd-submit" type="submit">{% if discussion_zh %}发表留言{% else %}Post comment{% endif %}</button>
+    </div>
+    <p role="status" aria-atomic="true" id="nd-result"></p>
+  </form>
+  <div class="nd-line" id="nd-list-head" hidden>
+    <h3 id="nd-latest">{% if discussion_zh %}最新留言{% else %}Latest comments{% endif %}</h3>
+    <button type="button" id="nd-refresh">{% if discussion_zh %}刷新{% else %}Refresh{% endif %}</button>
+  </div>
+  <ol id="nd-comments" aria-labelledby="nd-latest" role="list"></ol>
+  <p class="nd-note" id="nd-status" role="status" aria-atomic="true"></p>
+  <button type="button" id="nd-more" hidden></button>
+</section>
+<script defer src="{{ '/assets/js/news-discussion.js' | relative_url }}?v=1"></script>

@@ -28,6 +28,8 @@
           <span>{{ labels.center_name | escape }}</span>
         </p>
         <a class="home-email" href="mailto:{{ site.user_email | strip | escape }}">{{ site.user_email | strip | escape }}</a>
+        <span aria-hidden="true"> · </span>
+        <a class="home-email" href="{{ site.data.page_editions.contact[language] | relative_url }}">{% if language == 'zh' %}联系我们{% else %}Contact{% endif %}</a>
       </div>
     </section>
 

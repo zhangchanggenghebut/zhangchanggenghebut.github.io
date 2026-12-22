@@ -20,6 +20,10 @@
 
 <div class="container">
   {{ content }}
+  {% if page.collection == 'posts' or editions.zh contains '/zh/news/' %}
+    {% assign thread_path = editions.zh | default: current_path %}
+    {% include news-discussion.html thread=thread_path %}
+  {% endif %}
 </div>
 
 {% include footer.html %}
