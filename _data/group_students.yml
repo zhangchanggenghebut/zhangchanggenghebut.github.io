@@ -238,6 +238,7 @@ people:
       zh: 纳米晶叠片尺寸对磁特性的影响与高频损耗建模
       en: Effects of laminate dimensions on nanocrystalline magnetic properties and modeling of high-frequency losses
     publications:
+    - 10.19595/j.cnki.1000-6753.tces.252110
     - 10.1108/COMPEL-01-2026-0043
     - 10.1016/j.jmmm.2025.173350
     - 10.1016/j.jmmm.2025.173013
@@ -550,6 +551,13 @@ people:
       zh: 磁电复合材料中磁性组分的模拟
       en: Modeling magnetic materials in magnetoelectric composites
 news:
+  10.19595/j.cnki.1000-6753.tces.252110:
+    title:
+      en: High-Frequency Magnetic Characterization and Loss Modeling of Nanocrystalline Alloys
+      zh: 纳米晶合金高频磁性能表征与损耗建模
+    path:
+      en: /2026/12/25/high-frequency-loss-modeling-of-nanocrystalline-alloys
+      zh: /zh/news/high-frequency-loss-modeling-of-nanocrystalline-alloys/
   10.1109/LMAG.2026.3761037:
     title:
       en: An Energetic Model of Nanocrystalline Alloys Incorporating Domain-Wall Fractal Morphology for Transient Magnetostrictive Spikes under Square-Wave Excitation

@@ -1,5 +1,13 @@
 # Publication or issue dates use YYYY, YYYY-MM, or YYYY-MM-DD at the available precision.
 # Original publication language defaults to English. News headlines are localized separately.
+- news: 10.19595/j.cnki.1000-6753.tces.252110
+  original_language: zh
+  published: 2026-12
+  authors: Wenbin Meng, Changgeng Zhang*, Yongjian Li, Shuaichao Yue
+  authors_zh: 孟文斌、张长庚*、李永建、岳帅超
+  venue: Transactions of China Electrotechnical Society 41(23), 7982–7996 (2026) · In Chinese
+  venue_zh: 《电工技术学报》，第 41 卷第 23 期，第 7982–7996 页
+  pdf: /assets/papers/2026/high-frequency-loss-modeling-of-nanocrystalline-alloys.pdf
 - news: 10.1109/LMAG.2026.3761037
   published: '2026-12-09'
   authors: Xiaotong Wang, Changgeng Zhang*, Yongjian Li, Hao Zhang, Qingxin Yang, Minxia Shi
