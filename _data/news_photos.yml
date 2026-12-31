@@ -56,6 +56,19 @@ summer_training_gallery:
   height: 1152
   zh: 暑期干部培训国际化专场主旨发言。
   en: The keynote address at the summer training session.
+teachers_day_2024_greetings:
+- file: 2024/teachers-day/greetings.webp
+  width: 1440
+  height: 1080
+  zh: 同学们为张老师鼓掌，送上教师节的祝福。
+  en: Students applaud as Zhang holds their bouquet.
+teachers_day_2024_group:
+- file: 2024/teachers-day/group.webp
+  width: 1440
+  height: 1080
+  zh: 张长庚老师手捧鲜花，与课题组研究生在校史展板前合影。
+  en: Changgeng Zhang and his graduate students in front of the university history display.
+
 shandong_meeting:
 - file: 2024/shandong-university/roundtable.webp
   width: 1510
