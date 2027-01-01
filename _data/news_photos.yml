@@ -110,6 +110,23 @@ aalto_tour:
   height: 720
   zh: 两校代表参观阿尔托大学实验设施。
   en: The delegation visits a research facility at Aalto University.
+jianguo_zhu_welcome:
+- file: 2025/jianguo-zhu-visit/welcome.webp
+  width: 1440
+  height: 1080
+  zh: 河北工业大学磁测量与传感研究中心师生欢迎悉尼大学朱建国教授来访。
+  en: Faculty and students at the Center for Magnetic Measurements and Sensing welcome Professor Jianguo Zhu.
+jianguo_zhu_discussion:
+- file: 2025/jianguo-zhu-visit/discussion.webp
+  width: 1440
+  height: 1080
+  zh: 朱建国教授与团队师生交流。
+  en: Professor Zhu in conversation with members of the research group.
+- file: 2025/jianguo-zhu-visit/roundtable.webp
+  width: 1440
+  height: 1080
+  zh: 电气工程学院师生参加座谈。
+  en: Faculty and students from the School of Electrical Engineering at the roundtable.
 lahti_chinese_day_group:
 - file: 2025/international-chinese-day-lahti/group.webp
   width: 1269
